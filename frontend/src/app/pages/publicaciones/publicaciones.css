@@ -1,0 +1,98 @@
+.publicaciones-container {
+  max-width: 720px;
+  margin: 20px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.welcome-banner {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+}
+
+.welcome-user {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.welcome-avatar {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #3b82f6;
+}
+
+.welcome-banner h2 {
+  font-size: 1.4rem;
+  margin: 0 0 4px 0;
+  color: #ffffff;
+}
+
+.welcome-banner p {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 0.95rem;
+}
+
+.feed-placeholder {
+  background: #18181b;
+  border: 1px dashed #374151;
+  border-radius: 12px;
+  padding: 48px 24px;
+  text-align: center;
+}
+
+.feed-icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+}
+
+.feed-placeholder h3 {
+  font-size: 1.3rem;
+  margin-bottom: 10px;
+  color: #ffffff;
+}
+
+.feed-placeholder p {
+  color: #9ca3af;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  max-width: 500px;
+  margin: 0 auto 24px auto;
+}
+
+.feed-actions {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.btn-feed {
+  background: #3b82f6;
+  color: #ffffff;
+  padding: 10px 22px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.btn-feed:hover {
+  background: #2563eb;
+}
+
+.btn-feed-secondary {
+  background: transparent;
+  border: 1px solid #4b5563;
+  color: #e5e7eb;
+}
+
+.btn-feed-secondary:hover {
+  background: #27272a;
+}

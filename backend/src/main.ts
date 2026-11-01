@@ -1,17 +1,27 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule, ObserveInstrument } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
+import express from 'express';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule, {
     instrument: ObserveInstrument,
   });
+
+  // Permitir imágenes y fotos en base64 de hasta 10MB
+  app.use(express.json({ limit: '10mb' }));
+  app.use(express.urlencoded({ limit: '10mb', extended: true }));
+
   // Validación automática de DTOs con class-validator
-  app.useGlobalPipes(new ValidationPipe({whitelist:true}));
-  //habilitamos el CORS para angular y futuro deploy
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
+
+  // Habilitamos el CORS para angular y futuro deploy
   app.enableCors({
-    origin:['http://localhost:4200']
-  })
-  await app.listen(process.env.PORT ?? 3000);
+    origin: ['http://localhost:4200'],
+  });
+
+  const port = process.env.PORT ?? 3000;
+  await app.listen(port);
+  console.log(`Backend escuchando en http://localhost:${port}`);
 }
 await bootstrap();

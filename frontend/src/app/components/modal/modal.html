@@ -1,0 +1,16 @@
+@if (visible()) {
+  <div class="modal-backdrop" (click)="onCerrar()">
+    <div class="modal-box" [class]="tipo()" (click)="$event.stopPropagation()">
+      <div class="modal-header">
+        <h3>{{ titulo() }}</h3>
+        <button type="button" class="btn-close" (click)="onCerrar()">×</button>
+      </div>
+      <div class="modal-body">
+        <p>{{ mensaje() }}</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn-modal" (click)="onCerrar()">Aceptar</button>
+      </div>
+    </div>
+  </div>
+}

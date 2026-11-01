@@ -1,0 +1,50 @@
+<div class="perfil-container">
+  @if (authService.usuarioActual(); as usuario) {
+    <div class="perfil-card">
+      <div class="perfil-header">
+        <img [src]="usuario.fotoPerfil" alt="Foto de perfil" class="perfil-avatar" />
+        <div class="perfil-titulares">
+          <h2>{{ usuario.nombre }} {{ usuario.apellido }}</h2>
+          <span class="perfil-username">&#64;{{ usuario.nombreUsuario }}</span>
+          <span class="badge" [class.admin]="usuario.perfil === 'administrador'">
+            {{ usuario.perfil === 'administrador' ? 'Administrador' : 'Usuario' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="perfil-body">
+        <div class="perfil-campo">
+          <span class="campo-label">Correo Electrónico:</span>
+          <span class="campo-valor">{{ usuario.correo }}</span>
+        </div>
+
+        <div class="perfil-campo">
+          <span class="campo-label">Fecha de Nacimiento:</span>
+          <span class="campo-valor">{{ usuario.fechaNacimiento }}</span>
+        </div>
+
+        <div class="perfil-campo">
+          <span class="campo-label">Descripción:</span>
+          <span class="campo-valor descripcion-text">
+            {{ usuario.descripcion || 'Sin descripción ingresada.' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="perfil-actions">
+        <button type="button" class="btn-logout" (click)="authService.logout()">
+          Cerrar Sesión
+        </button>
+      </div>
+    </div>
+  } @else {
+    <div class="no-session-card">
+      <h3>No iniciaste sesión</h3>
+      <p>Para ver tu perfil y acceder a tu información personal, iniciá sesión o creá una cuenta.</p>
+      <div class="no-session-buttons">
+        <a routerLink="/login" class="btn-primary">Iniciar Sesión</a>
+        <a routerLink="/registro" class="btn-secondary">Registrarse</a>
+      </div>
+    </div>
+  }
+</div>

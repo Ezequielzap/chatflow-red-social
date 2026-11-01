@@ -1,0 +1,46 @@
+<div class="auth-card">
+  <h2>Iniciar Sesión</h2>
+  <p class="auth-subtitle">Ingresá con tu correo electrónico o tu nombre de usuario</p>
+
+  <form (ngSubmit)="onSubmit()">
+    <div class="form-group">
+      <label for="identificador">Correo o Usuario</label>
+      <input
+        id="identificador"
+        type="text"
+        name="identificador"
+        [(ngModel)]="identificador"
+        placeholder="ej: usuario@mail.com o mi_usuario"
+      />
+    </div>
+
+    <div class="form-group">
+      <label for="contrasena">Contraseña</label>
+      <input
+        id="contrasena"
+        type="password"
+        name="contrasena"
+        [(ngModel)]="contrasena"
+        placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número"
+      />
+    </div>
+
+    <button type="submit" class="btn-submit" [disabled]="cargando()">
+      {{ cargando() ? 'Iniciando sesión...' : 'Ingresar' }}
+    </button>
+  </form>
+
+  <p class="auth-footer">
+    ¿No tenés una cuenta?
+    <a routerLink="/registro">Registrate acá</a>
+  </p>
+</div>
+
+<!-- Modal propio sin usar alert() -->
+<app-modal
+  [visible]="modalVisible()"
+  [titulo]="modalTitulo()"
+  [mensaje]="modalMensaje()"
+  [tipo]="modalTipo()"
+  (cerrar)="cerrarModal()"
+/>

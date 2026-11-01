@@ -1,4 +1,4 @@
-import { IsString, IsNotEmpty, IsEmail, MinLength, Matches, IsOptional, IsEnum, isString, isNotEmpty } from "class-validator";
+import { IsString, IsNotEmpty, IsEmail, MinLength, Matches, IsOptional, IsEnum, } from "class-validator";
 
 //PARA VALIDAR LOS DATOS DE ENTRADA
 //contrato de entrada de la solicitud entre el angular y l api
