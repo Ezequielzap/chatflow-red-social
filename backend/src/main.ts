@@ -15,9 +15,10 @@ async function bootstrap() {
   // Validación automática de DTOs con class-validator
   app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 
-  // Habilitamos el CORS para angular y futuro deploy
+  // Habilitamos el CORS para Angular local y deploy en Vercel
   app.enableCors({
-    origin: ['http://localhost:4200'],
+    origin: true,
+    credentials: true,
   });
 
   const port = process.env.PORT ?? 3000;

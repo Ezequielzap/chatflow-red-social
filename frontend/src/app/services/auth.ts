@@ -1,4 +1,4 @@
-import { Injectable, inject, signal } from '@angular/core';
+import { Injectable, inject, signal, isDevMode } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
@@ -51,8 +51,10 @@ export class AuthService {
     //Router:Permite cambiar de pantalla por código (por ejemplo, mandar al usuario a /login cuando hace logout).
     private readonly router = inject(Router);
 
-    // URL del backend (en desarrollo apunta al puerto 3000 de NestJS)
-    private readonly API_URL = 'http://localhost:3000/auth';
+    // URL del backend (en desarrollo local usa localhost:3000, en producción Vercel usa Render)
+    private readonly API_URL = isDevMode()
+      ? 'http://localhost:3000/auth'
+      : 'https://chatflow-backend-v50h.onrender.com/auth';
 
     // Signal con el estado del usuario logueado
     //Es el principal,cualquier componente que consulte authService.usuarioActual() (la barra de navegación, la pantalla de perfil, etc.) se va a actualizar automáticamente
