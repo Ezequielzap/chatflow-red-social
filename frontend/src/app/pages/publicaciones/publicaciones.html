@@ -3,34 +3,16 @@
     @if (authService.usuarioActual(); as usuario) {
       <div class="welcome-user">
         <img [src]="usuario.fotoPerfil" alt="Avatar" class="welcome-avatar" />
-        <div>
+        <div class="welcome-text">
           <h2>¡Hola, {{ usuario.nombre }}!</h2>
-          <p>Bienvenido al muro principal de ChatFlow .</p>
+          <p>Bienvenido al muro de publicaciones de ChatFlow.</p>
         </div>
       </div>
     } @else {
-      <div>
-        <h2>Bienvenido a ChatFlow </h2>
+      <div class="welcome-guest">
+        <h2>Bienvenido a ChatFlow</h2>
         <p>Iniciá sesión o registrate para interactuar con la comunidad.</p>
       </div>
     }
-  </div>
-
-  <div class="feed-placeholder">
-    <div class="feed-icon">📰</div>
-    <h3>Muro de Publicaciones</h3>
-    <p>
-      El sistema de creación de publicaciones, reacciones con "Me gusta", comentarios y ordenamientos
-      está preparado para el <strong>Sprint #2</strong> según el cronograma de evaluación de la cátedra.
-    </p>
-
-    <div class="feed-actions">
-      @if (authService.usuarioActual()) {
-        <a routerLink="/mi-perfil" class="btn-feed">Ver Mi Perfil</a>
-      } @else {
-        <a routerLink="/login" class="btn-feed">Iniciar Sesión</a>
-        <a routerLink="/registro" class="btn-feed btn-feed-secondary">Crear Cuenta</a>
-      }
-    </div>
   </div>
 </div>

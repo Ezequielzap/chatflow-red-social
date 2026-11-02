@@ -16,8 +16,8 @@
     @if (authService.usuarioActual(); as usuario) {
       <div class="user-info">
         <img [src]="usuario.fotoPerfil" alt="Foto de perfil" class="user-avatar" />
-        <span class="user-name">{{ usuario.nombre }} (&#64;{{ usuario.nombreUsuario }})</span>
-        <button type="button" class="btn-logout" (click)="authService.logout()">Salir</button>
+        <span class="user-name">&#64;{{ usuario.nombreUsuario }}</span>
+        <button type="button" class="btn-logout" (click)="authService.logout()">Cerrar Sesión</button>
       </div>
     } @else {
       <div class="auth-buttons">

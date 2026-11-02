@@ -58,7 +58,7 @@
   height: 34px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid #3b82f6;
+  border: none;
 }
 
 .user-name {
