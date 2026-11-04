@@ -2,33 +2,17 @@
   @if (authService.usuarioActual(); as usuario) {
     <div class="perfil-card">
       <div class="perfil-header">
-        <img [src]="usuario.fotoPerfil" alt="Foto de perfil" class="perfil-avatar" />
-        <div class="perfil-titulares">
-          <h2>&#64;{{ usuario.nombreUsuario }}</h2>
-          <span class="perfil-nombre-real">{{ usuario.nombre }} {{ usuario.apellido }}</span>
-          <span class="badge" [class.admin]="usuario.perfil === 'administrador'">
-            {{ usuario.perfil === 'administrador' ? 'Administrador' : 'Usuario' }}
-          </span>
-        </div>
+        <h2>Mi Perfil</h2>
+        <p class="perfil-subtitle">
+          Sesión iniciada como <strong>&#64;{{ usuario.nombreUsuario }}</strong> ({{ usuario.nombre }} {{ usuario.apellido }})
+        </p>
       </div>
 
-      <div class="perfil-body">
-        <div class="perfil-campo">
-          <span class="campo-label">Correo Electrónico</span>
-          <span class="campo-valor">{{ usuario.correo }}</span>
-        </div>
-
-        <div class="perfil-campo">
-          <span class="campo-label">Fecha de Nacimiento</span>
-          <span class="campo-valor">{{ usuario.fechaNacimiento }}</span>
-        </div>
-
-        <div class="perfil-campo">
-          <span class="campo-label">Descripción</span>
-          <span class="campo-valor descripcion-text">
-            {{ usuario.descripcion || 'Sin descripción ingresada.' }}
-          </span>
-        </div>
+      <div class="perfil-placeholder">
+        <p class="placeholder-titulo">Sección de Perfil de Usuario</p>
+        <p class="placeholder-desc">
+          Esta es la pantalla de <strong>Mi Perfil</strong> para el Sprint #1. La visualización completa de datos personales, foto de perfil y el listado de tus últimas 3 publicaciones con sus comentarios corresponden a la entrega del <strong>Sprint #2</strong> según la consigna oficial.
+        </p>
       </div>
     </div>
   } @else {
