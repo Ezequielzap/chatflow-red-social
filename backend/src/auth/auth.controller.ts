@@ -8,6 +8,8 @@ export class AuthController {
 
     constructor(private readonly authService: AuthService) { }
 
+    //DEFINIMOS LOS ENDPOINTS
+
     //POST http://localhost:3000/auth/registro
     @Post('registro')
     registro(@Body() dto: RegistroDto) {
