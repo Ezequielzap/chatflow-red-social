@@ -1,5 +1,4 @@
-import { Component, inject } from '@angular/core';
-import { AuthService } from '../../services/auth';
+import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-publicaciones',
@@ -7,7 +6,4 @@ import { AuthService } from '../../services/auth';
   templateUrl: './publicaciones.html',
   styleUrl: './publicaciones.css',
 })
-export class Publicaciones {
-  // Leemos el signal del usuario para mostrar una bienvenida personalizada
-  protected readonly authService = inject(AuthService);
-}
+export class Publicaciones {}

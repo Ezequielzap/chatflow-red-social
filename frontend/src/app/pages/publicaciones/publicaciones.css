@@ -1,64 +1,18 @@
 .publicaciones-container {
-  max-width: 720px;
+  max-width: 620px;
   margin: 30px auto;
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.welcome-banner {
-  background: transparent;
-  border: none;
-  border-radius: 0;
   padding: 32px 16px;
-  box-shadow: none;
-  display: flex;
-  justify-content: center;
-}
-
-.welcome-user {
-  display: flex;
-  flex-direction: row;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  text-align: left;
-}
-
-.welcome-avatar {
-  width: 70px;
-  height: 70px;
-  border-radius: 50%;
-  object-fit: cover;
-  border: none;
-  flex-shrink: 0;
-  background-color: #27272a;
-}
-
-.welcome-text h2 {
-  font-size: 1.6rem;
-  margin: 0 0 4px 0;
-  color: #ffffff;
-}
-
-.welcome-text p {
-  margin: 0;
-  color: #9ca3af;
-  font-size: 1rem;
-}
-
-.welcome-guest {
   text-align: center;
 }
 
-.welcome-guest h2 {
-  font-size: 1.6rem;
-  margin: 0 0 6px 0;
+.publicaciones-header h2 {
+  font-size: 1.8rem;
+  margin: 0 0 8px 0;
   color: #ffffff;
 }
 
-.welcome-guest p {
-  margin: 0;
+.publicaciones-subtitle {
   color: #9ca3af;
   font-size: 1rem;
+  margin: 0;
 }

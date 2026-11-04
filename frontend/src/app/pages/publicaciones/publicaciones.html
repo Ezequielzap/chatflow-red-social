@@ -1,18 +1,6 @@
 <div class="publicaciones-container">
-  <div class="welcome-banner">
-    @if (authService.usuarioActual(); as usuario) {
-      <div class="welcome-user">
-        <img [src]="usuario.fotoPerfil" alt="Avatar" class="welcome-avatar" />
-        <div class="welcome-text">
-          <h2>¡Hola, {{ usuario.nombre }}!</h2>
-          <p>Bienvenido al muro de publicaciones de ChatFlow.</p>
-        </div>
-      </div>
-    } @else {
-      <div class="welcome-guest">
-        <h2>Bienvenido a ChatFlow</h2>
-        <p>Iniciá sesión o registrate para interactuar con la comunidad.</p>
-      </div>
-    }
+  <div class="publicaciones-header">
+    <h2>Publicaciones</h2>
+    <p class="publicaciones-subtitle">Sección de publicaciones</p>
   </div>
 </div>
