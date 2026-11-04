@@ -15,6 +15,13 @@ export class Registro {
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
+  constructor() {
+    // Si el usuario ya tiene sesión iniciada, lo redirige directo a las publicaciones
+    if (this.authService.usuarioActual()) {
+      this.router.navigate(['/publicaciones']);
+    }
+  }
+
   // Variables vinculadas al formulario con [(ngModel)] (estilo CineFlow)
   nombre = '';
   apellido = '';
