@@ -43,16 +43,8 @@
 }
 
 .placeholder-titulo {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #ffffff;
-  margin-bottom: 8px;
-}
-
-.placeholder-desc {
+  font-size: 1rem;
   color: #9ca3af;
-  font-size: 0.9rem;
-  line-height: 1.6;
   margin: 0;
 }
 
