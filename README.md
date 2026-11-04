@@ -60,19 +60,18 @@ En modo desarrollo, el frontend se comunica de forma transparente con el backend
 1. **Pantalla de Registro (`/registro`):**
    - Formulario completo con los 8 campos requeridos: Nombre, Apellido, Correo electrónico, Nombre de usuario, Contraseña, Repetir contraseña, Fecha de nacimiento y Descripción breve (opcional).
    - Selector de Tipo de Perfil con valor por defecto **Usuario** y opción de seleccionar **Administrador**.
-   - Campo de tipo archivo (`input[type="file"]`) para subir la foto de perfil con lectura en tiempo real vía `FileReader` y previsualización circular de 88px.
+   - Campo de tipo archivo (`input[type="file"]`) para subir la foto de perfil con lectura en tiempo real vía `FileReader` y previsualización circular.
    - Validaciones de campos obligatorios, formato de correo, contraseña segura (mínimo 8 caracteres, 1 mayúscula y 1 número) y coincidencia de claves.
 2. **Pantalla de Inicio de Sesión (`/login`):**
    - Formulario con validación de ingreso indistinto por correo electrónico o por nombre de usuario.
    - Validación de contraseña (mínimo 8 caracteres, 1 mayúscula y 1 número).
    - Manejo de sesión persistente en `localStorage` mediante Signals en `AuthService`.
 3. **Pantalla de Publicaciones (`/publicaciones`):**
-   - Muro de bienvenida limpio y centrado que saluda al usuario conectado con su avatar y nombre.
-   - Estructura base preparada para la incorporación de posteos e interactividad en el Sprint #2.
+   - Pantalla creada y navegable (contenido funcional previsto para el Sprint #2).
 4. **Pantalla de Mi Perfil (`/mi-perfil`):**
-   - Vista de perfil con avatar ampliado a 105px, `@nombreUsuario` como titular principal, nombre completo, insignia de rol (Usuario / Administrador), correo, fecha de nacimiento y descripción.
+   - Pantalla creada y navegable (contenido funcional previsto para el Sprint #2).
 5. **Barra de Navegación (`Navbar`):**
-   - Barra superior fija con logotipo de ChatFlow, enlaces a secciones, foto en miniatura del usuario conectado y botón de **Cerrar Sesión**.
+   - Barra superior fija con logotipo de ChatFlow, enlaces a las pantallas, nombre de usuario conectado y botón de **Cerrar Sesión**.
 6. **Componente Modal:**
    - Sistema de modales propios para retroalimentación de errores y confirmaciones sin invocar funciones bloqueantes nativas del navegador.
 
