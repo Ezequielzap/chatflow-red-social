@@ -33,7 +33,7 @@ export class Registro {
   descripcion = '';
   perfil: 'usuario' | 'administrador' = 'usuario';
 
-  // Imagen de perfil por defecto o convertida a base64 desde el archivo
+  // Imagen de perfil por defecto 
   readonly fotoPerfilPreview = signal<string>('https://cdn-icons-png.flaticon.com/512/847/847969.png');
 
   // Estados visuales con Signals
@@ -81,7 +81,8 @@ export class Registro {
     }
 
     // Validar formato de correo básico
-    if (!this.correo.includes('@') || !this.correo.includes('.')) {
+    const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+    if (!emailRegex.test(this.correo.trim())) {
       this.mostrarModal(
         'Correo inválido',
         'El correo electrónico debe tener un formato válido (ejemplo@mail.com).',

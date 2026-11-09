@@ -14,7 +14,7 @@ export class AuthService {
     async registro(dto: RegistroDto) {
         //1-validar que las 2 contraseñas sean iguales
         if (dto.contrasena !== dto.repetirContrasena) {
-            throw new BadRequestException('Las contraseñas no coiciden');
+            throw new BadRequestException('Las contraseñas no coinciden');
         }
 
         //2-verificar que el correo no este duplicado
@@ -31,13 +31,13 @@ export class AuthService {
 
         //4-Encriptar la contraseña
         const salt = await bcrypt.genSalt(10);
-        const constraseñaHasheada = await bcrypt.hash(dto.contrasena, salt);
+        const contrasenaHasheada = await bcrypt.hash(dto.contrasena, salt);
 
         //5-preparar datos y guardar en mongoDB
         const { repetirContrasena, ...datosParaGuardar } = dto;
         const nuevoUsuario = await this.usuariosService.create({
             ...datosParaGuardar,
-            contrasena: constraseñaHasheada
+            contrasena: contrasenaHasheada
         })
 
         //6-devolver los datos del usuario sin la contraseña
@@ -56,8 +56,8 @@ export class AuthService {
         }
 
         //2-Comparar la contraseña ingresada con el hash guardado en mongoDB
-        const constraseñaValida = await bcrypt.compare(dto.contrasena, usuario.contrasena);
-        if (!constraseñaValida) {
+        const contrasenaValida = await bcrypt.compare(dto.contrasena, usuario.contrasena);
+        if (!contrasenaValida) {
             throw new UnauthorizedException('Credenciales invalidas');
         }
 

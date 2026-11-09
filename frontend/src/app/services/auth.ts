@@ -53,8 +53,8 @@ export class AuthService {
 
     // URL del backend (en desarrollo local usa localhost:3000, en producción Vercel usa Render)
     private readonly API_URL = isDevMode()
-      ? 'http://localhost:3000/auth'
-      : 'https://chatflow-backend-v50h.onrender.com/auth';
+        ? 'http://localhost:3000/auth'
+        : 'https://chatflow-backend-v50h.onrender.com/auth';
 
     // Signal con el estado del usuario logueado
     //Es el principal,cualquier componente que consulte authService.usuarioActual() (la barra de navegación, la pantalla de perfil, etc.) se va a actualizar automáticamente
@@ -66,6 +66,8 @@ export class AuthService {
         return this.http.post<Usuario>(`${this.API_URL}/registro`, datos).pipe(
             //TAP:sirve para ejecutar un "efecto secundario" sin modificar la respuesta.
             //ej:si da ok -> se guarda en el local
+
+            //ACA ES DONDE VUELVE LA RESPUESTA
             tap((usuario) => this.guardarSesion(usuario))
         );
     }
@@ -73,6 +75,8 @@ export class AuthService {
     // Login: envía identificador y clave, y guarda sesión si es exitoso
     login(datos: LoginData): Observable<Usuario> {
         return this.http.post<Usuario>(`${this.API_URL}/login`, datos).pipe(
+
+            //ACA ES DONDE VUELVE LA RESPUESTA
             tap((usuario) => this.guardarSesion(usuario))
         );
     }
