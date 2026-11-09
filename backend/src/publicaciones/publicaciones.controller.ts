@@ -1,4 +1,65 @@
-import { Controller } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Body, Param, Query, HttpCode, HttpStatus, } from '@nestjs/common';
+import { PublicacionesService } from './publicaciones.service.js';
+import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 
+
+//Le avisa a NestJS que todas las rutas que escribamos acá adentro van a empezar con /publicaciones.
 @Controller('publicaciones')
-export class PublicacionesController {}
+export class PublicacionesController {
+    //En el constructor inyectamos el servicio PublicacionesService 
+    // para poder llamar a las funciones que programamos recién.
+    constructor(private readonly publicacionesService: PublicacionesService) { }
+
+    // 1. CREAR PUBLICACIÓN (POST /publicaciones)
+    // Devuelve HTTP 201 Created al crearse exitosamente
+    @Post()
+    @HttpCode(HttpStatus.CREATED)
+    //Toma el JSON que mandó el frontend, lo pasa por los filtros de crear-publicacion.dto.ts
+    //y se lo entrega como parámetro a crear().
+    async crear(@Body() dto: CrearPublicacionDto) {
+        return this.publicacionesService.crear(dto);
+    }
+
+
+    // 2. LISTAR PUBLICACIONES (GET /publicaciones?limit=10&offset=0&orden=fecha&autor=id)
+    @Get()
+    async obtenerTodas(
+        @Query('limit') limit?: number,
+        @Query('offset') offset?: number,
+        @Query('orden') orden?: 'fecha' | 'likes',
+        @Query('autor') autor?: string,
+    ) {
+        return this.publicacionesService.obtenerTodas(limit, offset, orden, autor);
+    }
+
+
+    // 3. DAR Y QUITAR LIKE (POST y DELETE /publicaciones/:id/like)
+    // Atiende tanto por POST como por DELETE para cumplir al 100% con la consigna
+    @Post(':id/like')
+    async darLike(
+        @Param('id') id: string,
+        @Body('usuarioId') usuarioId: string,
+    ) {
+        return this.publicacionesService.toggleLike(id, usuarioId);
+    }
+
+    @Delete(':id/like')
+    async quitarLike(
+        @Param('id') id: string,
+        @Body('usuarioId') usuarioId: string,
+    ) {
+        return this.publicacionesService.toggleLike(id, usuarioId);
+    }
+
+
+
+    // 4. BAJA LÓGICA (DELETE /publicaciones/:id)
+    @Delete(':id')
+    async eliminar(
+        @Param('id') id: string,
+        @Body('usuarioId') usuarioId: string,
+        @Body('esAdmin') esAdmin?: boolean,
+    ) {
+        return this.publicacionesService.eliminar(id, usuarioId, esAdmin);
+    }
+}
