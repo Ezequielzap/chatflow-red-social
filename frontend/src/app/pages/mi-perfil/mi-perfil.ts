@@ -28,6 +28,13 @@ export class MiPerfil implements OnInit {
   //Booleano para mostrar el spinner mientras viaja la consulta a la base de datos
   readonly cargandoPublicaciones = signal<boolean>(false);
 
+  // Pestaña activa: 'publicaciones' o 'informacion'
+  readonly pestanaActiva = signal<'publicaciones' | 'informacion'>('publicaciones');
+
+  cambiarPestana(pestana: 'publicaciones' | 'informacion'): void {
+    this.pestanaActiva.set(pestana);
+  }
+
   // Modal para confirmar eliminación
 
   //manejan la confirmación previa si el usuario decide borrar uno de sus posteos desde su perfil.

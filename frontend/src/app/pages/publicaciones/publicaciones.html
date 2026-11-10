@@ -27,7 +27,7 @@
         <!-- Campo de Título con contador -->
         <div class="form-group">
           <div class="form-label-row">
-            <label for="nuevoTitulo">Título <span class="campo-obligatorio">*</span></label>
+            <label for="nuevoTitulo">Título <span class="campo-obligatorio"></span></label>
             <span class="contador-chars" [class.limite]="nuevoTitulo.length >= 120">
               {{ nuevoTitulo.length }} / 120
             </span>
@@ -44,7 +44,7 @@
 
         <!-- Campo de Descripción -->
         <div class="form-group">
-          <label for="nuevaDescripcion">Descripción <span class="campo-obligatorio">*</span></label>
+          <label for="nuevaDescripcion">Descripción <span class="campo-obligatorio"></span></label>
           <textarea
             id="nuevaDescripcion"
             rows="3"
@@ -54,33 +54,44 @@
           ></textarea>
         </div>
 
-        <!-- Campo de Imagen con selector de archivos (Multer + Cloudinary) -->
+        <!-- Selector con estilo de caja punteada (Elegir imagen) -->
         <div class="form-group">
-          <label for="archivoImagen">Imagen <span class="campo-opcional">(opcional, máx. 5 MB)</span></label>
-          <input
-            id="archivoImagen"
-            type="file"
-            accept="image/png, image/jpeg, image/jpg, image/webp"
-            (change)="onArchivoSeleccionado($event)"
-            class="input-control input-file"
-          />
+          @if (!imagenPreview()) {
+            <label for="archivoImagen" class="dropzone-box">
+              <input
+                id="archivoImagen"
+                type="file"
+                accept="image/png, image/jpeg, image/jpg, image/webp"
+                (change)="onArchivoSeleccionado($event)"
+                class="input-file-oculto"
+              />
+              <div class="dropzone-contenido">
+                <div class="dropzone-icono-fila">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="dropzone-icono">
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                    <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                    <polyline points="21 15 16 10 5 21"></polyline>
+                  </svg>
+                  <span class="dropzone-texto">Elegí una imagen o arrastrala acá</span>
+                </div>
+                <span class="dropzone-subtexto">PNG, JPG o WEBP hasta 5 MB</span>
+              </div>
+            </label>
+          } @else {
+            <div class="imagen-preview-container">
+              <img [src]="imagenPreview()" alt="Previsualización" class="imagen-preview" />
+              <button
+                type="button"
+                class="btn-quitar-imagen"
+                (click)="quitarImagen()"
+                title="Quitar foto"
+                aria-label="Quitar foto"
+              >
+                ×
+              </button>
+            </div>
+          }
         </div>
-
-        <!-- Previsualización de la foto seleccionada con botón para quitar -->
-        @if (imagenPreview()) {
-          <div class="imagen-preview-container">
-            <img [src]="imagenPreview()" alt="Previsualización" class="imagen-preview" />
-            <button
-              type="button"
-              class="btn-quitar-imagen"
-              (click)="quitarImagen()"
-              title="Quitar foto"
-              aria-label="Quitar foto"
-            >
-              ×
-            </button>
-          </div>
-        }
       </div>
 
       <div class="crear-post-footer">

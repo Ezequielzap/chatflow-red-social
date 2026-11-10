@@ -25,66 +25,93 @@
         </div>
       </div>
 
-      <!-- Datos Detallados -->
-      <div class="perfil-detalles-grid">
-        <div class="detalle-item">
-          <span class="detalle-label">Correo electrónico</span>
-          <span class="detalle-valor">{{ usuario.correo }}</span>
-        </div>
+      <!-- Barra de Pestañas (Tabs) -->
+      <nav class="perfil-tabs-nav">
+        <button
+          type="button"
+          class="tab-link"
+          [class.activo]="pestanaActiva() === 'publicaciones'"
+          (click)="cambiarPestana('publicaciones')"
+        >
+          Publicaciones
+        </button>
+        <button
+          type="button"
+          class="tab-link"
+          [class.activo]="pestanaActiva() === 'informacion'"
+          (click)="cambiarPestana('informacion')"
+        >
+          Información
+        </button>
+      </nav>
 
-        <div class="detalle-item">
-          <span class="detalle-label">Fecha de nacimiento</span>
-          <span class="detalle-valor">{{ usuario.fechaNacimiento }}</span>
-        </div>
-
-        @if (usuario.createdAt) {
-          <div class="detalle-item">
-            <span class="detalle-label">Miembro desde</span>
-            <span class="detalle-valor">{{ usuario.createdAt | date:'d MMMM y' }}</span>
+      <!-- Contenido de la pestaña: Publicaciones -->
+      @if (pestanaActiva() === 'publicaciones') {
+        <div class="tab-contenido">
+          <div class="seccion-header">
+            <div>
+              <h3>Mis Últimas Publicaciones</h3>
+              <p class="seccion-subtitle">Tus 3 posteos más recientes en la red social</p>
+            </div>
+            <a routerLink="/publicaciones" class="btn-ir-muro">Ir al Muro</a>
           </div>
-        }
-      </div>
 
-      <!-- Biografía / Descripción -->
-      <div class="perfil-bio-bloque">
-        <span class="detalle-label">Acerca de mí</span>
-        <p class="perfil-bio-texto">
-          {{ usuario.descripcion || 'Sin descripción personal agregada todavía.' }}
-        </p>
-      </div>
-    </section>
-
-    <!-- Sección de Últimas 3 Publicaciones -->
-    <section class="ultimas-publicaciones-seccion">
-      <div class="seccion-header">
-        <div>
-          <h3>Mis Últimas Publicaciones</h3>
-          <p class="seccion-subtitle">Tus 3 posteos más recientes en la red social</p>
-        </div>
-        <a routerLink="/publicaciones" class="btn-ir-muro">Ir al Muro</a>
-      </div>
-
-      @if (cargandoPublicaciones()) {
-        <div class="estado-cargando">
-          <div class="spinner"></div>
-          <p>Cargando tus publicaciones...</p>
-        </div>
-      } @else if (misPublicaciones().length === 0) {
-        <div class="estado-vacio">
-          <p class="vacio-titulo">Aún no publicaste nada</p>
-          <p class="vacio-desc">Compartí tu primera publicación en el muro para que aparezca acá.</p>
-          <a routerLink="/publicaciones" class="btn-crear-primero">Crear una publicación</a>
-        </div>
-      } @else {
-        <div class="publicaciones-grid">
-          @for (pub of misPublicaciones(); track pub._id) {
-            <app-publicaciones-card
-              [publicacion]="pub"
-              [usuarioActual]="usuario"
-              (toggleLike)="onToggleLike($event)"
-              (eliminar)="solicitarEliminar($event)"
-            ></app-publicaciones-card>
+          @if (cargandoPublicaciones()) {
+            <div class="estado-cargando">
+              <div class="spinner"></div>
+              <p>Cargando tus publicaciones...</p>
+            </div>
+          } @else if (misPublicaciones().length === 0) {
+            <div class="estado-vacio">
+              <p class="vacio-titulo">Aún no publicaste nada</p>
+              <p class="vacio-desc">Compartí tu primera publicación en el muro para que aparezca acá.</p>
+              <a routerLink="/publicaciones" class="btn-crear-primero">Crear una publicación</a>
+            </div>
+          } @else {
+            <div class="publicaciones-grid">
+              @for (pub of misPublicaciones(); track pub._id) {
+                <app-publicaciones-card
+                  [publicacion]="pub"
+                  [usuarioActual]="usuario"
+                  (toggleLike)="onToggleLike($event)"
+                  (eliminar)="solicitarEliminar($event)"
+                ></app-publicaciones-card>
+              }
+            </div>
           }
+        </div>
+      }
+
+      <!-- Contenido de la pestaña: Información -->
+      @if (pestanaActiva() === 'informacion') {
+        <div class="tab-contenido">
+          <!-- Datos Detallados -->
+          <div class="perfil-detalles-grid">
+            <div class="detalle-item">
+              <span class="detalle-label">Correo electrónico</span>
+              <span class="detalle-valor">{{ usuario.correo }}</span>
+            </div>
+
+            <div class="detalle-item">
+              <span class="detalle-label">Fecha de nacimiento</span>
+              <span class="detalle-valor">{{ usuario.fechaNacimiento }}</span>
+            </div>
+
+            @if (usuario.createdAt) {
+              <div class="detalle-item">
+                <span class="detalle-label">Miembro desde</span>
+                <span class="detalle-valor">{{ usuario.createdAt | date:'d MMMM y' }}</span>
+              </div>
+            }
+          </div>
+
+          <!-- Biografía / Descripción -->
+          <div class="perfil-bio-bloque">
+            <span class="detalle-label">Acerca de mí</span>
+            <p class="perfil-bio-texto">
+              {{ usuario.descripcion || 'Sin descripción personal agregada todavía.' }}
+            </p>
+          </div>
         </div>
       }
     </section>

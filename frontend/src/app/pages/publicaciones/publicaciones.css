@@ -142,13 +142,57 @@
 }
 
 .textarea-control {
-  resize: vertical;
-  min-height: 80px;
+  resize: none;
+  min-height: 90px;
 }
 
-.input-file {
+.dropzone-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #3f3f46;
+  border-radius: 12px;
+  background: #111114;
+  padding: 24px 16px;
   cursor: pointer;
-  padding: 8px 12px;
+  transition: all 0.2s ease;
+}
+
+.dropzone-box:hover {
+  border-color: #71717a;
+  background: #18181b;
+}
+
+.input-file-oculto {
+  display: none;
+}
+
+.dropzone-contenido {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.dropzone-icono-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dropzone-icono {
+  color: #9ca3af;
+}
+
+.dropzone-texto {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.dropzone-subtexto {
+  font-size: 0.8rem;
+  color: #71717a;
 }
 
 .imagen-preview-container {
@@ -331,7 +375,7 @@
 .feed-lista {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
 .feed-cargando,
