@@ -1,35 +1,250 @@
 .perfil-container {
-  max-width: 620px;
+  max-width: 680px;
   margin: 30px auto;
-  padding: 0 16px;
+  padding: 0 16px 60px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
 }
 
+/* Tarjeta Principal de Perfil */
 .perfil-card {
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 32px 0;
-  text-align: center;
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
-.perfil-header {
-  border: none;
-  padding: 0;
-  margin: 0;
+.perfil-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  border-bottom: 1px solid #27272a;
+  padding-bottom: 20px;
 }
 
-.perfil-header h2 {
-  font-size: 1.8rem;
-  margin: 0 0 8px 0;
+.perfil-avatar {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #3b82f6;
+}
+
+.perfil-avatar-placeholder {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: #3b82f6;
   color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 1.8rem;
 }
 
-.perfil-subtitle {
-  color: #9ca3af;
-  font-size: 1rem;
+.perfil-titulos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.perfil-nombre-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.perfil-nombre-fila h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #ffffff;
   margin: 0;
 }
 
+.badge-rol {
+  background: #27272a;
+  color: #9ca3af;
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 12px;
+  border: 1px solid #3f3f46;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.badge-rol.badge-admin {
+  background: rgba(239, 68, 68, 0.15);
+  color: #ef4444;
+  border-color: rgba(239, 68, 68, 0.4);
+}
+
+.perfil-username {
+  color: #9ca3af;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* Grilla de Detalles */
+.perfil-detalles-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.detalle-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  background: #09090b;
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid #27272a;
+}
+
+.detalle-label {
+  color: #6b7280;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-weight: 600;
+}
+
+.detalle-valor {
+  color: #e5e7eb;
+  font-size: 0.95rem;
+  font-weight: 500;
+  word-break: break-word;
+}
+
+.perfil-bio-bloque {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: #09090b;
+  padding: 14px;
+  border-radius: 8px;
+  border: 1px solid #27272a;
+}
+
+.perfil-bio-texto {
+  color: #d1d5db;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+/* Sección de Últimas Publicaciones */
+.ultimas-publicaciones-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.seccion-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #27272a;
+  padding-bottom: 12px;
+}
+
+.seccion-header h3 {
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 4px 0;
+}
+
+.seccion-subtitle {
+  color: #9ca3af;
+  font-size: 0.85rem;
+  margin: 0;
+}
+
+.btn-ir-muro {
+  background: #27272a;
+  border: 1px solid #3f3f46;
+  color: #ffffff;
+  padding: 6px 14px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.btn-ir-muro:hover {
+  background: #3f3f46;
+}
+
+.publicaciones-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.estado-cargando,
+.estado-vacio {
+  background: #18181b;
+  border: 1px dashed #27272a;
+  border-radius: 12px;
+  padding: 36px 20px;
+  text-align: center;
+  color: #9ca3af;
+}
+
+.vacio-titulo {
+  color: #ffffff;
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0 0 6px 0;
+}
+
+.vacio-desc {
+  font-size: 0.9rem;
+  margin: 0 0 16px 0;
+}
+
+.btn-crear-primero {
+  display: inline-block;
+  background: #3b82f6;
+  color: #ffffff;
+  padding: 8px 18px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.btn-crear-primero:hover {
+  background: #2563eb;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #27272a;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 12px auto;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Pantalla sin sesión iniciada */
 .no-session-card {
   background: #18181b;
   border-radius: 12px;
@@ -81,4 +296,97 @@
 
 .btn-secondary:hover {
   background: #27272a;
+}
+
+/* Modal de Confirmación para Eliminar */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-confirm-box {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 12px;
+  max-width: 440px;
+  width: 100%;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+.modal-confirm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-confirm-header h3 {
+  color: #ffffff;
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.btn-close {
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.btn-close:hover {
+  color: #ffffff;
+}
+
+.modal-confirm-body p {
+  color: #d1d5db;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.modal-confirm-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-cancelar {
+  background: transparent;
+  border: 1px solid #3f3f46;
+  color: #e5e7eb;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+.btn-cancelar:hover {
+  background: #27272a;
+}
+
+.btn-eliminar-confirm {
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.btn-eliminar-confirm:hover {
+  background: #dc2626;
 }

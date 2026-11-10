@@ -16,9 +16,12 @@ export class Publicacion {
     @Prop({ required: true, trim: true })
     descripcion!: string;
     
-    // 3. Imagen adjunta opcional
+        // 3. Imagen adjunta opcional
     @Prop({ default: '' })
     imagen?: string;
+    // Identificador público en Cloudinary para poder borrar la imagen al eliminar el post
+    @Prop({ default: '' })
+    imagen_public_id?: string;
     
     // 4. Autor: referencia al ID del Usuario que la creó
     //Este ID apunta a un documento real de la colección de Usuarios

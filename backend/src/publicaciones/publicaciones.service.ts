@@ -3,6 +3,7 @@ import { InjectModel } from '@nestjs/mongoose';
 import mongoose, { Model } from 'mongoose';
 import { Publicacion, PublicacionDocument, } from './schemas/publicacion.schema.js';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
+import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 
 @Injectable()
 
@@ -12,28 +13,51 @@ export class PublicacionesService {
         //Es como darle a este servicio las llaves para abrir, leer y escribir en la colección publicaciones de MongoDB Atlas.
         @InjectModel(Publicacion.name)
         private readonly publicacionModel: Model<PublicacionDocument>,
+        //Inyectamos el servicio de Cloudinary para subir y eliminar fotos en la nube
+        private readonly cloudinaryService: CloudinaryService,
     ) { }
 
-    // 1. CREAR PUBLICACIÓN
-    async crear(dto: CrearPublicacionDto): Promise<PublicacionDocument> {
+    // 1. CREAR PUBLICACIÓN (con soporte para Multer, Cloudinary y Rollback)
+    async crear(dto: CrearPublicacionDto, archivo?: Express.Multer.File): Promise<PublicacionDocument> {
+
+        let imagenUrl = dto.imagen || '';
+        let publicId = '';
+
+        // Si el cliente subió un archivo físico mediante Multer, lo subimos a Cloudinary
+        if (archivo && archivo.buffer) {
+            const subida = await this.cloudinaryService.subir(archivo.buffer);
+            imagenUrl = subida.url;
+            publicId = subida.publicId;
+        }
 
         //Instancia un nuevo documento con los datos validados del DTO.
         const nuevaPublicacion = new this.publicacionModel({
             titulo: dto.titulo,
             descripcion: dto.descripcion,
-            imagen: dto.imagen || '',
+            imagen: imagenUrl,
+            imagen_public_id: publicId,
             //Convierte el texto del ID que viene del frontend en un objeto de tipo ObjectId real de MongoDB.
             autor: new mongoose.Types.ObjectId(dto.autor),
             likes: [],
             activa: true,
         });
 
-        //Guarda físicamente el documento en MongoDB Atlas.
-        const guardada = await nuevaPublicacion.save();
-        
-        // Traemos los datos visibles del autor (nombre, usuario y foto)
-        //Mongoose va a la colección de usuarios y adjunta el nombre, apellido, usuario y foto del autor. Así el frontend puede mostrar la tarjeta completa al instante sin hacer una segunda llamada a la API.
-        return guardada.populate('autor', 'nombre apellido nombreUsuario fotoPerfil');
+        try {
+            //Guarda físicamente el documento en MongoDB Atlas.
+            const guardada = await nuevaPublicacion.save();
+            
+            // Traemos los datos visibles del autor (nombre, usuario y foto)
+            //Mongoose va a la colección de usuarios y adjunta el nombre, apellido, usuario y foto del autor. Así el frontend puede mostrar la tarjeta completa al instante sin hacer una segunda llamada a la API.
+            return await guardada.populate('autor', 'nombre apellido nombreUsuario fotoPerfil');
+        } catch (error) {
+            // PATRÓN ROLLBACK (como vimos en clase):
+            // Si MongoDB falla al guardar el documento, destruimos la foto
+            // que acabamos de subir a Cloudinary para no dejar archivos huérfanos.
+            if (publicId) {
+                await this.cloudinaryService.eliminar(publicId);
+            }
+            throw error;
+        }
     }
 
 
@@ -211,6 +235,12 @@ export class PublicacionesService {
             throw new ForbiddenException(
                 'No tenés permisos para eliminar esta publicación (solo el autor o admin)',
             );
+        }
+
+        // Si la publicación tenía una foto alojada en Cloudinary, la eliminamos físicamente de la nube para liberar almacenamiento
+        if (publicacion.imagen_public_id) {
+            await this.cloudinaryService.eliminar(publicacion.imagen_public_id);
+            publicacion.imagen_public_id = '';
         }
 
         // Baja lógica: marcamos como inactiva sin destruir el documento

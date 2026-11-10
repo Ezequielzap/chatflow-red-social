@@ -1,6 +1,224 @@
-<div class="publicaciones-container">
-  <div class="publicaciones-header">
-    <h2>Publicaciones</h2>
-    <p class="publicaciones-subtitle">Sección de publicaciones</p>
-  </div>
+<div class="muro-container">
+
+  <!-- Encabezado del Muro -->
+  <header class="muro-header">
+    <h2>Muro de Publicaciones</h2>
+    <p class="muro-subtitle">Compartí tus ideas, proyectos y novedades con la comunidad de ChatFlow.</p>
+  </header>
+
+  <!-- Formulario de creación (solo usuarios logueados) -->
+  @if (authService.usuarioActual(); as usuario) {
+    <section class="crear-post-card">
+      <div class="crear-post-header">
+        @if (usuario.fotoPerfil) {
+          <img [src]="usuario.fotoPerfil" [alt]="usuario.nombre" class="usuario-avatar-chico" />
+        } @else {
+          <div class="usuario-avatar-placeholder">
+            {{ usuario.nombre.charAt(0).toUpperCase() }}
+          </div>
+        }
+        <div class="crear-post-usuario">
+          <span class="crear-post-nombre">{{ usuario.nombre }} {{ usuario.apellido }}</span>
+          <span class="crear-post-username">&#64;{{ usuario.nombreUsuario }}</span>
+        </div>
+      </div>
+
+      <div class="crear-post-body">
+        <!-- Campo de Título con contador -->
+        <div class="form-group">
+          <div class="form-label-row">
+            <label for="nuevoTitulo">Título <span class="campo-obligatorio">*</span></label>
+            <span class="contador-chars" [class.limite]="nuevoTitulo.length >= 120">
+              {{ nuevoTitulo.length }} / 120
+            </span>
+          </div>
+          <input
+            id="nuevoTitulo"
+            type="text"
+            maxlength="120"
+            [(ngModel)]="nuevoTitulo"
+            placeholder="¿De qué trata tu publicación?"
+            class="input-control"
+          />
+        </div>
+
+        <!-- Campo de Descripción -->
+        <div class="form-group">
+          <label for="nuevaDescripcion">Descripción <span class="campo-obligatorio">*</span></label>
+          <textarea
+            id="nuevaDescripcion"
+            rows="3"
+            [(ngModel)]="nuevaDescripcion"
+            placeholder="Escribí lo que quieras compartir..."
+            class="input-control textarea-control"
+          ></textarea>
+        </div>
+
+        <!-- Campo de Imagen con selector de archivos (Multer + Cloudinary) -->
+        <div class="form-group">
+          <label for="archivoImagen">Imagen <span class="campo-opcional">(opcional, máx. 5 MB)</span></label>
+          <input
+            id="archivoImagen"
+            type="file"
+            accept="image/png, image/jpeg, image/jpg, image/webp"
+            (change)="onArchivoSeleccionado($event)"
+            class="input-control input-file"
+          />
+        </div>
+
+        <!-- Previsualización de la foto seleccionada con botón para quitar -->
+        @if (imagenPreview()) {
+          <div class="imagen-preview-container">
+            <img [src]="imagenPreview()" alt="Previsualización" class="imagen-preview" />
+            <button
+              type="button"
+              class="btn-quitar-imagen"
+              (click)="quitarImagen()"
+              title="Quitar foto"
+              aria-label="Quitar foto"
+            >
+              ×
+            </button>
+          </div>
+        }
+      </div>
+
+      <div class="crear-post-footer">
+        <button
+          type="button"
+          class="btn-publicar"
+          [disabled]="guardando() || !nuevoTitulo.trim() || !nuevaDescripcion.trim()"
+          (click)="crearPublicacion()"
+        >
+          @if (guardando()) {
+            <span>Publicando...</span>
+          } @else {
+            <span>Publicar</span>
+          }
+        </button>
+      </div>
+    </section>
+  } @else {
+    <!-- Cartel para invitar a iniciar sesión -->
+    <div class="invitacion-login-card">
+      <div class="invitacion-textos">
+        <h3>¿Querés publicar y dar me gusta?</h3>
+        <p>Iniciá sesión o creá tu cuenta gratis para interactuar con todas las publicaciones de la comunidad.</p>
+      </div>
+      <div class="invitacion-botones">
+        <a routerLink="/login" class="btn-primary">Iniciar Sesión</a>
+        <a routerLink="/registro" class="btn-secondary">Registrarse</a>
+      </div>
+    </div>
+  }
+
+  <!-- Barra de Filtros y Orden -->
+  <section class="barra-filtros">
+    <div class="tabs-orden">
+      <button
+        type="button"
+        class="tab-btn"
+        [class.activo]="orden() === 'fecha'"
+        (click)="cambiarOrden('fecha')"
+      >
+        Más recientes
+      </button>
+      <button
+        type="button"
+        class="tab-btn"
+        [class.activo]="orden() === 'likes'"
+        (click)="cambiarOrden('likes')"
+      >
+        Más populares
+      </button>
+    </div>
+    <div class="contador-total">
+      <span>{{ totalPublicaciones() }} publicaciones</span>
+    </div>
+  </section>
+
+  <!-- Listado de Publicaciones -->
+  <section class="publicaciones-feed">
+    @if (cargando()) {
+      <div class="feed-cargando">
+        <div class="spinner"></div>
+        <p>Cargando publicaciones...</p>
+      </div>
+    } @else if (publicaciones().length === 0) {
+      <div class="feed-vacio">
+        <h3>No hay publicaciones todavía</h3>
+        <p>Sé el primero en compartir algo con la comunidad.</p>
+      </div>
+    } @else {
+      <div class="feed-lista">
+        @for (pub of publicaciones(); track pub._id) {
+          <app-publicaciones-card
+            [publicacion]="pub"
+            [usuarioActual]="authService.usuarioActual()"
+            (toggleLike)="onToggleLike($event)"
+            (eliminar)="solicitarEliminar($event)"
+          ></app-publicaciones-card>
+        }
+      </div>
+    }
+  </section>
+
+  <!-- Paginación -->
+  @if (!cargando() && totalPaginas() > 1) {
+    <nav class="paginacion-nav">
+      <button
+        type="button"
+        class="btn-paginacion"
+        [disabled]="paginaActual() <= 1"
+        (click)="paginaAnterior()"
+      >
+        Anterior
+      </button>
+
+      <span class="paginacion-indicador">
+        Página <strong>{{ paginaActual() }}</strong> de <strong>{{ totalPaginas() }}</strong>
+      </span>
+
+      <button
+        type="button"
+        class="btn-paginacion"
+        [disabled]="paginaActual() >= totalPaginas()"
+        (click)="paginaSiguiente()"
+      >
+        Siguiente
+      </button>
+    </nav>
+  }
+
 </div>
+
+<!-- Modal estándar para avisos -->
+<app-modal
+  [visible]="modalVisible()"
+  [titulo]="modalTitulo()"
+  [mensaje]="modalMensaje()"
+  [tipo]="modalTipo()"
+  (cerrar)="cerrarAviso()"
+></app-modal>
+
+<!-- Modal de confirmación para eliminar publicación -->
+@if (modalConfirmarEliminar()) {
+  <div class="modal-backdrop" (click)="cerrarModalEliminar()">
+    <div class="modal-confirm-box" (click)="$event.stopPropagation()">
+      <div class="modal-confirm-header">
+        <h3>¿Eliminar publicación?</h3>
+        <button type="button" class="btn-close" (click)="cerrarModalEliminar()">×</button>
+      </div>
+      <div class="modal-confirm-body">
+        <p>
+          ¿Estás seguro de que querés eliminar <strong>"{{ postAEliminar()?.titulo }}"</strong>?
+          Esta acción quitará el posteo del muro de forma definitiva.
+        </p>
+      </div>
+      <div class="modal-confirm-footer">
+        <button type="button" class="btn-cancelar" (click)="cerrarModalEliminar()">Cancelar</button>
+        <button type="button" class="btn-eliminar-confirm" (click)="confirmarEliminar()">Eliminar</button>
+      </div>
+    </div>
+  </div>
+}

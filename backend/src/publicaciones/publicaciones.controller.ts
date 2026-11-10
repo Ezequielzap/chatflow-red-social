@@ -1,7 +1,9 @@
-import { Controller, Get, Post, Delete, Body, Param, Query, HttpCode, HttpStatus, } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Body, Param, Query, HttpCode, HttpStatus, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { memoryStorage } from 'multer';
 import { PublicacionesService } from './publicaciones.service.js';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
-
+import { MAX_IMAGEN_BYTES } from '../cloudinary/cloudinary.service.js';
 
 //Le avisa a NestJS que todas las rutas que escribamos acá adentro van a empezar con /publicaciones.
 @Controller('publicaciones')
@@ -12,12 +14,22 @@ export class PublicacionesController {
 
     // 1. CREAR PUBLICACIÓN (POST /publicaciones)
     // Devuelve HTTP 201 Created al crearse exitosamente
+    //FileInterceptor captura la imagen enviada vía form-data en memoria RAM
     @Post()
     @HttpCode(HttpStatus.CREATED)
+    @UseInterceptors(
+        FileInterceptor('imagen', {
+            storage: memoryStorage(),
+            limits: { fileSize: MAX_IMAGEN_BYTES },
+        }),
+    )
     //Toma el JSON que mandó el frontend, lo pasa por los filtros de crear-publicacion.dto.ts
     //y se lo entrega como parámetro a crear().
-    async crear(@Body() dto: CrearPublicacionDto) {
-        return this.publicacionesService.crear(dto);
+    async crear(
+        @Body() dto: CrearPublicacionDto,
+        @UploadedFile() archivo?: Express.Multer.File,
+    ) {
+        return this.publicacionesService.crear(dto, archivo);
     }
 
 

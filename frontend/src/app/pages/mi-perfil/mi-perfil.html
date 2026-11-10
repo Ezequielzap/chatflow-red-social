@@ -1,12 +1,96 @@
 <div class="perfil-container">
+
   @if (authService.usuarioActual(); as usuario) {
-    <div class="perfil-card">
-      <div class="perfil-header">
-        <h2>Mi Perfil</h2>
-        <p class="perfil-subtitle">Sección de perfil del usuario</p>
+    <!-- Tarjeta Principal de Información Personal -->
+    <section class="perfil-card">
+      <div class="perfil-cabecera">
+        <!-- Avatar -->
+        @if (usuario.fotoPerfil) {
+          <img [src]="usuario.fotoPerfil" [alt]="usuario.nombre" class="perfil-avatar" />
+        } @else {
+          <div class="perfil-avatar-placeholder">
+            {{ usuario.nombre.charAt(0).toUpperCase() }}
+          </div>
+        }
+
+        <!-- Nombre, usuario y rol -->
+        <div class="perfil-titulos">
+          <div class="perfil-nombre-fila">
+            <h2>{{ usuario.nombre }} {{ usuario.apellido }}</h2>
+            <span class="badge-rol" [class.badge-admin]="usuario.perfil === 'administrador'">
+              {{ usuario.perfil === 'administrador' ? 'Administrador' : 'Usuario' }}
+            </span>
+          </div>
+          <p class="perfil-username">&#64;{{ usuario.nombreUsuario }}</p>
+        </div>
       </div>
-    </div>
+
+      <!-- Datos Detallados -->
+      <div class="perfil-detalles-grid">
+        <div class="detalle-item">
+          <span class="detalle-label">Correo electrónico</span>
+          <span class="detalle-valor">{{ usuario.correo }}</span>
+        </div>
+
+        <div class="detalle-item">
+          <span class="detalle-label">Fecha de nacimiento</span>
+          <span class="detalle-valor">{{ usuario.fechaNacimiento }}</span>
+        </div>
+
+        @if (usuario.createdAt) {
+          <div class="detalle-item">
+            <span class="detalle-label">Miembro desde</span>
+            <span class="detalle-valor">{{ usuario.createdAt | date:'d MMMM y' }}</span>
+          </div>
+        }
+      </div>
+
+      <!-- Biografía / Descripción -->
+      <div class="perfil-bio-bloque">
+        <span class="detalle-label">Acerca de mí</span>
+        <p class="perfil-bio-texto">
+          {{ usuario.descripcion || 'Sin descripción personal agregada todavía.' }}
+        </p>
+      </div>
+    </section>
+
+    <!-- Sección de Últimas 3 Publicaciones -->
+    <section class="ultimas-publicaciones-seccion">
+      <div class="seccion-header">
+        <div>
+          <h3>Mis Últimas Publicaciones</h3>
+          <p class="seccion-subtitle">Tus 3 posteos más recientes en la red social</p>
+        </div>
+        <a routerLink="/publicaciones" class="btn-ir-muro">Ir al Muro</a>
+      </div>
+
+      @if (cargandoPublicaciones()) {
+        <div class="estado-cargando">
+          <div class="spinner"></div>
+          <p>Cargando tus publicaciones...</p>
+        </div>
+      } @else if (misPublicaciones().length === 0) {
+        <div class="estado-vacio">
+          <p class="vacio-titulo">Aún no publicaste nada</p>
+          <p class="vacio-desc">Compartí tu primera publicación en el muro para que aparezca acá.</p>
+          <a routerLink="/publicaciones" class="btn-crear-primero">Crear una publicación</a>
+        </div>
+      } @else {
+        <div class="publicaciones-grid">
+          @for (pub of misPublicaciones(); track pub._id) {
+            <app-publicaciones-card
+              [publicacion]="pub"
+              [usuarioActual]="usuario"
+              (toggleLike)="onToggleLike($event)"
+              (eliminar)="solicitarEliminar($event)"
+            ></app-publicaciones-card>
+          }
+        </div>
+      }
+    </section>
+
   } @else {
+    <!-- Vista si no hay sesión iniciada -->
     <div class="no-session-card">
       <h3>No iniciaste sesión</h3>
       <p>Para ver tu perfil y acceder a tu información personal, iniciá sesión o creá una cuenta.</p>
@@ -16,4 +100,36 @@
       </div>
     </div>
   }
+
 </div>
+
+<!-- Modal estándar para avisos -->
+<app-modal
+  [visible]="modalVisible()"
+  [titulo]="modalTitulo()"
+  [mensaje]="modalMensaje()"
+  [tipo]="modalTipo()"
+  (cerrar)="cerrarAviso()"
+></app-modal>
+
+<!-- Modal de confirmación para eliminar publicación -->
+@if (modalConfirmarEliminar()) {
+  <div class="modal-backdrop" (click)="cerrarModalEliminar()">
+    <div class="modal-confirm-box" (click)="$event.stopPropagation()">
+      <div class="modal-confirm-header">
+        <h3>¿Eliminar publicación?</h3>
+        <button type="button" class="btn-close" (click)="cerrarModalEliminar()">×</button>
+      </div>
+      <div class="modal-confirm-body">
+        <p>
+          ¿Estás seguro de que querés eliminar <strong>"{{ postAEliminar()?.titulo }}"</strong>?
+          Esta acción quitará el posteo del muro de forma definitiva.
+        </p>
+      </div>
+      <div class="modal-confirm-footer">
+        <button type="button" class="btn-cancelar" (click)="cerrarModalEliminar()">Cancelar</button>
+        <button type="button" class="btn-eliminar-confirm" (click)="confirmarEliminar()">Eliminar</button>
+      </div>
+    </div>
+  </div>
+}
