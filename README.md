@@ -30,6 +30,7 @@
 - **Seguridad:** Encriptación de contraseñas con `bcryptjs` utilizando un factor de costo (`salt`) de 10 rondas.
 - **Validación de Datos:** Data Transfer Objects (DTOs) con `class-validator` y `class-transformer` mediante `ValidationPipe` global.
 - **CORS y Cargas:** CORS habilitado y parser de Express configurado a 10MB para soportar avatares en Base64.
+- **Gestión de Archivos en la Nube:** Integración con Cloudinary (`cloudinary`) y procesamiento de subidas en memoria con Multer (`multer`).
 
 ---
 
@@ -88,7 +89,39 @@ En modo desarrollo, el frontend se comunica de forma transparente con el backend
 
 ---
 
+## Sprint #2 — Alcance Implementado
+
+### Frontend
+1. **Muro de Publicaciones (`/publicaciones`):**
+   - Listado interactivo de publicaciones con diseño en tarjetas modulares (`<app-publicaciones-card>`).
+   - Formulario de creación de publicación con dropzone de imagen (drag & drop, previsualización instantánea y opción de remover).
+   - Pestañas de ordenamiento: "Más recientes" (orden cronológico por defecto) y "Más populares" (orden por cantidad de Me gusta).
+   - Paginación dinámica con parámetros `offset` y `limit` (botones Anterior / Siguiente).
+   - Botón de interacción para dar y quitar "Me gusta" con actualización reactiva del contador.
+   - Baja lógica de publicaciones propias (o de cualquier publicación si el usuario tiene rol Administrador) con modal de confirmación.
+2. **Pantalla Mi Perfil (`/mi-perfil`):**
+   - Encabezado con datos del usuario logueado: nombre, apellido, nombre de usuario, correo, perfil y avatar.
+   - Pestañas de navegación:
+     - **Publicaciones:** lista de las últimas 3 publicaciones creadas por el usuario.
+     - **Información:** visualización de biografía y fecha de nacimiento.
+3. **Barra de Navegación (`Navbar`):**
+   - Acceso directo a Mi Perfil mediante el avatar y nombre de usuario.
+
+### Backend
+1. **Módulo de Publicaciones (`publicaciones.module.ts`):**
+   - Esquema en MongoDB (`publicacion.schema.ts`) con campos para título, descripción, `imagen_url`, `imagen_public_id`, array de `likes`, flag de baja lógica `activa` y marcas de tiempo (`timestamps`).
+   - Endpoint `POST /publicaciones`: subida multipart interceptada con Multer en memoria (límite 5MB).
+   - Patrón **Rollback**: si la base de datos rechaza la creación, la imagen subida a Cloudinary se destruye automáticamente para evitar archivos huérfanos.
+   - Endpoint `GET /publicaciones`: listado paginado con soporte de `limit`, `offset`, filtro por autor (`usuario_id`), orden por fecha y orden por popularidad mediante aggregation pipeline (`$size` de likes).
+   - Endpoints `POST /publicaciones/:id/like` y `DELETE /publicaciones/:id/like`: toggle atómico de Me gusta mediante `$addToSet` y `$pull`.
+   - Endpoint `DELETE /publicaciones/:id`: baja lógica (`activa: false`) restringida al autor del post o usuarios con rol Administrador, con limpieza del asset en Cloudinary.
+2. **Módulo de Cloudinary (`cloudinary.module.ts`):**
+   - Servicio (`cloudinary.service.ts`) para subida mediante streams (`upload_stream`) a la carpeta `chatflow/publicaciones` y eliminación remota por `public_id`.
+
+---
+
 ## Gestión de Ramas y Metodología Git
 
-- **Rama de Trabajo:** `rama-sprint-1` (todo el código desarrollado para el primer sprint se encuentra centralizado y verificado en esta rama, sin adelantos del Sprint 2).
-- **Rama Principal:** `main` (se integrará mediante Pull Request una vez cumplida la instancia de evaluación).
+- **Rama de Trabajo Actual:** `rama-sprint-2` (contiene todo el código del Sprint 2 listo para evaluación).
+- **Rama Sprint 1:** `rama-sprint-1` (Pull Request #1 abierto hasta la defensa oral según indicación docente).
+- **Rama Principal:** `main` (se integrará mediante Pull Request al finalizar la cursada).
