@@ -45,6 +45,12 @@ export class PublicacionesController {
     }
 
 
+    // Obtener una publicación individual por ID (para verla grande en el detalle)
+    @Get(':id')
+    async obtenerPorId(@Param('id') id: string) {
+        return this.publicacionesService.obtenerPorId(id);
+    }
+
     // 3. DAR Y QUITAR LIKE (POST y DELETE /publicaciones/:id/like)
     // Atiende tanto por POST como por DELETE 
     @Post(':id/like')

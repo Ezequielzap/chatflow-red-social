@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { MongooseModule } from '@nestjs/mongoose';
 import { PublicacionesController } from './publicaciones.controller.js';
+import { ComentariosController } from './comentarios.controller.js';
 import { PublicacionesService } from './publicaciones.service.js';
 import { Publicacion, PublicacionSchema } from './schemas/publicacion.schema.js';
 import { CloudinaryModule } from '../cloudinary/cloudinary.module.js';
@@ -13,7 +14,7 @@ import { Usuario, UsuarioSchema } from '../usuarios/schemas/usuario.schema.js';
     ]),
     CloudinaryModule,
   ],
-  controllers: [PublicacionesController],
+  controllers: [PublicacionesController, ComentariosController],
   providers: [PublicacionesService],
   //  //hace públicos los servicios y modelos de este módulo para que otros módulos de la aplicación puedan inyectarlos y utilizarlos.
   exports: [PublicacionesService],

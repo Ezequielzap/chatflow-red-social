@@ -4,7 +4,7 @@ import { UsuariosService } from '../usuarios/usuarios.service.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 import { RegistroDto } from './dto/registro.dto.js';
 import { LoginDto } from './dto/login.dto.js';
-
+import { JwtService } from '@nestjs/jwt';
 
 @Injectable()
 export class AuthService {
@@ -12,6 +12,8 @@ export class AuthService {
     constructor(
         private readonly usuariosService: UsuariosService,
         private readonly cloudinaryService: CloudinaryService,
+
+        private readonly jwtService: JwtService,
     ) { }
 
     //flujo del registro
@@ -52,10 +54,28 @@ export class AuthService {
             contrasena: contrasenaHasheada
         })
 
-        //7-devolver los datos del usuario sin la contraseña
+        //7-devolver los datos del usuario sin la contraseña y con el token firmado
         const usuarioObj = nuevoUsuario.toObject();
         delete (usuarioObj as any).contrasena;
-        return usuarioObj;
+
+        //Es la carga útil de datos que viaja dentro del token
+        const payload = {
+            //para guardar el identificador único del usuario (_id).
+            //También incluimos correo, nombreUsuario y perfil para tener esa información disponible en el token.
+            sub: nuevoUsuario._id.toString(),
+            correo: nuevoUsuario.correo,
+            nombreUsuario: nuevoUsuario.nombreUsuario,
+            perfil: nuevoUsuario.perfil,
+        };
+        //Toma los datos del payload.
+        //calculada según los 15 minutos que configuramos en auth.module.ts.
+        //Firma todo criptográficamente usando el JWT_SECRET del archivo .env.
+        const token = this.jwtService.sign(payload);
+
+        return {
+            usuario: usuarioObj,
+            token,
+        }
     }
 
     //flujo del login
@@ -73,21 +93,76 @@ export class AuthService {
             throw new UnauthorizedException('Credenciales invalidas');
         }
 
-        //3-devolcer los datos del usuario sin la contraseña
+        //3-devolver los datos del usuario sin la contraseña y con el token firmado
         const usuarioObj = usuario.toObject();
         delete (usuarioObj as any).contrasena;
-        return usuarioObj;
+
+        const payload = {
+            //para guardar el identificador único del usuario (_id).
+            //También incluimos correo, nombreUsuario y perfil para tener esa información disponible en el token.
+            sub: usuario._id.toString(),
+            correo: usuario.correo,
+            nombreUsuario: usuario.nombreUsuario,
+            perfil: usuario.perfil,
+        };
+        const token = this.jwtService.sign(payload);
+
+        //Toma los datos del payload.
+        //calculada según los 15 minutos que configuramos en auth.module.ts.
+        //Firma todo criptográficamente usando el JWT_SECRET del archivo .env.
+        return {
+            usuario: usuarioObj,
+            token,
+        };
     }
 
+    // Verificar si el token sigue vigente y devolver los datos actualizados del usuario
+    async autorizar(token: string) {
+        try {
+            //Verifica matemáticamente dos cosas
+            const payload = this.jwtService.verify(token);
+            //Que la firma del token coincida con nuestra clave secreta (asegura que nadie manipuló los datos).
+            //Que la hora actual sea menor a la hora de expiración (que no hayan pasado más de 15 minutos
 
+            const usuario = await this.usuariosService.findOne(payload.sub);
 
+            const usuarioObj = usuario.toObject();
 
+            delete (usuarioObj as any).contrasena;
+            //Si es válido, extrae el payload.sub, 
+            //busca al usuario en Mongo para confirmar que la cuenta existe en la base de datos, le quita la contraseña y devuelve sus datos actualizados.
+            return { usuario: usuarioObj };
 
+            //Si el token expiró o la firma no coincide, verify() lanza un error automáticamente y salta al bloque catch
+        } catch {
+            throw new UnauthorizedException('Token inválido o expirado');
+        }
+    }
 
+    // Renovar el token por otros 15 minutos si el actual sigue siendo válido
+    async refrescar(token: string) {
+        try {
+            //Verifica que el token actual todavía sea legítimo (verify)
+            const payload = this.jwtService.verify(token);
 
-
-
-
+            //i ya expiró totalmente, no permite renovarlo y exige iniciar sesión de nuevo.
+            const nuevoPayload = {
+                sub: payload.sub,
+                correo: payload.correo,
+                nombreUsuario: payload.nombreUsuario,
+                perfil: payload.perfil,
+            };
+            
+            //Si aún es válido, toma los datos del usuario y genera un nuevo token con sign()
+            const nuevoToken = this.jwtService.sign(nuevoPayload);
+            
+            //Al generarse un token nuevo en ese instante, el reloj de 15 minutos vuelve a empezar de cero, permitiendo que el usuario continúe conectado sin interrupciones.
+            return { token: nuevoToken };
+        
+        } catch {
+            throw new UnauthorizedException('No se pudo refrescar el token');
+        }
+    }
 
 
 }

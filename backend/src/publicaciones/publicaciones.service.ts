@@ -5,6 +5,8 @@ import { Publicacion, PublicacionDocument, } from './schemas/publicacion.schema.
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 import { Usuario, UsuarioDocument } from '../usuarios/schemas/usuario.schema.js';
+import { CrearComentarioDto } from './dto/crear-comentario.dto.js';
+import { EditarComentarioDto } from './dto/editar-comentario.dto.js';
 
 @Injectable()
 
@@ -48,7 +50,7 @@ export class PublicacionesService {
         try {
             //Guarda físicamente el documento en MongoDB Atlas.
             const guardada = await nuevaPublicacion.save();
-            
+
             // Traemos los datos visibles del autor (nombre, usuario y foto)
             //Mongoose va a la colección de usuarios y adjunta el nombre, apellido, usuario y foto del autor. Así el frontend puede mostrar la tarjeta completa al instante sin hacer una segunda llamada a la API.
             return await guardada.populate('autor', 'nombre apellido nombreUsuario fotoPerfil');
@@ -76,8 +78,8 @@ export class PublicacionesService {
         //Esto es exactamente lo que usaremos en la pantalla "Mi Perfil" para traer las últimas 3 publicaciones del usuario logueado.
         autorId?: string,
     ) {
-        
-        
+
+
         //PARTE1:El Armado del Filtro y la Paginación Segura
 
         //Toda consulta siempre arranca con { activa: true }. 
@@ -99,7 +101,7 @@ export class PublicacionesService {
         const off = Math.max(0, Number(offset) || 0);
 
         //PARTE 2: Camino A (Si el usuario quiere ordenar por "Me gusta")
-        
+
         // Si ordenan por likes, usamos agregación de MongoDB para calcular el tamaño del arreglo
         if (orden === 'likes') {
             const pipeline: any[] = [
@@ -112,7 +114,7 @@ export class PublicacionesService {
                 //Aplica la paginación.Saltea los que pide el offset y limita la cantidad
                 { $skip: off },
                 { $limit: lim },
-                
+
                 //// Paso 5: Cruza los datos con la colección de usuarios (como un JOIN)
                 {
                     $lookup: {
@@ -279,7 +281,7 @@ export class PublicacionesService {
         //Compara el ID del autor de la publicación contra el ID del usuario que intenta borrarla.
         const esAutor = publicacion.autor.toString() === usuarioId;
         const esAdmin = usuario.perfil === 'administrador';
-        
+
         //Si no coinciden y el usuario no tiene rol de administrador en el servidor
         //corta la ejecucucion y lanza error
         if (!esAutor && !esAdmin) {
@@ -301,5 +303,169 @@ export class PublicacionesService {
         await publicacion.save();
 
         return { mensaje: 'Publicación eliminada correctamente' };
+    }
+
+    // -------------------------------------------------------------------------------------
+    // 5. OBTENER UNA PUBLICACIÓN POR ID (Para verla grande en /publicaciones/:id)
+    async obtenerPorId(id: string) {
+        //comprueba que el ID tenga los 24 caracteres | echaza con 400 Bad Request antes de que la base de datos tire un error interno.
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            throw new BadRequestException('ID de publicación inválido');
+        }
+
+        const publicacion = await this.publicacionModel
+            .findOne({ _id: id, activa: true })
+            //Reemplaza el ID de cada autor de comentario por sus datos
+            //para que al lado de cada mensaje se vea la foto y el @usuario de quien comentó.
+
+            .populate('autor', 'nombre apellido nombreUsuario fotoPerfil')
+            .populate('comentarios.usuario', 'nombre apellido nombreUsuario fotoPerfil')
+            .exec();
+        // Si no existe, lanza NotFoundException (código HTTP 404).
+        if (!publicacion) {
+            throw new NotFoundException('Publicación no encontrada');
+        }
+
+        return publicacion;
+    }
+
+    // -------------------------------------------------------------------------------------
+    // 6. AGREGAR COMENTARIO (POST /publicaciones/:id/comentarios)
+    // Guarda el comentario con usuario, fecha y modificado: false
+    async agregarComentario(publicacionId: string, dto: CrearComentarioDto) {
+        
+        //Verifica que la publicación exista y esté activa, 
+        //y que el usuario que intenta comentar exista en la base de datos de usuarios.
+        if (!mongoose.Types.ObjectId.isValid(publicacionId)) {
+            throw new BadRequestException('ID de publicación inválido');
+        }
+
+        const publicacion = await this.publicacionModel.findOne({ _id: publicacionId, activa: true });
+        if (!publicacion) {
+            throw new NotFoundException('Publicación no encontrada');
+        }
+
+        const usuario = await this.usuarioModel.findById(dto.usuarioId);
+        if (!usuario) {
+            throw new NotFoundException('Usuario no encontrado');
+        }
+
+        //Crea el objeto comentario
+        const nuevoComentario = {
+            _id: new mongoose.Types.ObjectId(),//Le genera un ID propio y único al comentario
+            usuario: new mongoose.Types.ObjectId(dto.usuarioId),//El ID del autor del comentario.
+            mensaje: dto.mensaje.trim(),//el texto ingresado
+            modificado: false,//Nace como un comentario nuevo y original.
+            fecha: new Date(),//La marca de tiempo exacta del momento en que se envió.
+        };
+
+        //Guardado en array embebido 
+        publicacion.comentarios.push(nuevoComentario as any);
+        //MongoDB guarda el comentario adentro del documento del posteo.
+        await publicacion.save();
+
+        //Devuelve el comentario recién creado ya armado con los datos del usuario
+        return {
+            _id: nuevoComentario._id.toString(),
+            usuario: {
+                _id: usuario._id.toString(),
+                nombre: usuario.nombre,
+                apellido: usuario.apellido,
+                nombreUsuario: usuario.nombreUsuario,
+                fotoPerfil: usuario.fotoPerfil,
+            },
+            mensaje: nuevoComentario.mensaje,
+            modificado: false,
+            fecha: nuevoComentario.fecha,
+        };
+    }
+
+    // -------------------------------------------------------------------------------------
+    // 7. OBTENER COMENTARIOS PAGINADOS (GET /publicaciones/:id/comentarios)
+    // Ordena los más recientes primero y pagina con offset y limit para el botón "Cargar más"
+    async obtenerComentarios(publicacionId: string, limit: number = 10, offset: number = 0) {
+        if (!mongoose.Types.ObjectId.isValid(publicacionId)) {
+            throw new BadRequestException('ID de publicación inválido');
+        }
+
+        //Trae la publicación
+        const publicacion = await this.publicacionModel
+            .findOne({ _id: publicacionId, activa: true })
+            .populate('comentarios.usuario', 'nombre apellido nombreUsuario fotoPerfil')
+            .exec();
+
+        if (!publicacion) {
+            throw new NotFoundException('Publicación no encontrada');
+        }
+
+        // Ordenamos los más recientes primero según su fecha
+        //Esto garantiza que los comentarios más nuevos aparezcan arriba y los viejos abajo.
+        const comentariosOrdenados = [...publicacion.comentarios].sort(
+            (a, b) => new Date(b.fecha).getTime() - new Date(a.fecha).getTime(),
+        );
+
+        const lim = Math.max(1, Number(limit) || 10);
+        const off = Math.max(0, Number(offset) || 0);
+
+        const comentariosPaginados = comentariosOrdenados.slice(off, off + lim);
+        
+        //para que el front sepa si todavía quedan comentarios por cargar o si ya llegó al final.
+        return {
+            comentarios: comentariosPaginados,
+            total: publicacion.comentarios.length,
+            limit: lim,
+            offset: off,
+        };
+    }
+
+    // -------------------------------------------------------------------------------------
+    // 8. EDITAR COMENTARIO (PUT /publicaciones/:id/comentarios/:comentarioId)
+    // Solo el autor puede editar su comentario y se le agrega el atributo modificado: true
+    async editarComentario(publicacionId: string,comentarioId: string,dto: EditarComentarioDto,) {
+        if (!mongoose.Types.ObjectId.isValid(publicacionId)) {
+            throw new BadRequestException('ID de publicación inválido');
+        }
+        if (!mongoose.Types.ObjectId.isValid(comentarioId)) {
+            throw new BadRequestException('ID de comentario inválido');
+        }
+
+        const publicacion = await this.publicacionModel
+        //Busca la publicación activa y adentro de su array de comentarios localiza el comentario exacto con
+            .findOne({ _id: publicacionId, activa: true })
+            .populate('comentarios.usuario', 'nombre apellido nombreUsuario fotoPerfil');
+
+        if (!publicacion) {
+            throw new NotFoundException('Publicación no encontrada');
+        }
+
+        //Compara el ID del autor del comentario con el dto.usuarioId
+        const comentario = publicacion.comentarios.find(
+            (c) => c._id?.toString() === comentarioId,
+        );
+
+        if (!comentario) {
+            throw new NotFoundException('Comentario no encontrado');
+        }
+
+        // Verificamos que el usuario que intenta editar sea el autor del comentario
+        const autorId = (comentario.usuario as any)._id
+            ? (comentario.usuario as any)._id.toString()
+            : comentario.usuario.toString();
+
+        if (autorId !== dto.usuarioId) {
+            throw new ForbiddenException('Solo el autor puede editar este comentario');
+        }
+
+        // Modificamos el mensaje y marcamos modificado
+        //Actualiza el texto con el nuevo mensaje.
+        comentario.mensaje = dto.mensaje.trim();
+        //Setea comentario.modificado = true.
+        comentario.modificado = true;
+
+        //Guarda en base de datos con await publicacion.save() y 
+        //devuelve el comentario actualizado para que Angular pinte al lado del texto la etiqueta (editado).
+        await publicacion.save();
+
+        return comentario;
     }
 }
