@@ -120,14 +120,6 @@ En modo desarrollo, el frontend se comunica de forma transparente con el backend
 
 ---
 
-## Gestión de Ramas y Metodología Git
-
-- **Rama de Trabajo Actual:** `rama-sprint-2` (contiene todo el código del Sprint 2 listo para evaluación).
-- **Rama Sprint 1:** `rama-sprint-1` (Pull Request #1 abierto hasta la defensa oral según indicación docente).
-- **Rama Principal:** `main` (se integrará mediante Pull Request al finalizar la cursada).
-
----
-
 ## Sprint #3 — Alcance Implementado
 
 ### Frontend
