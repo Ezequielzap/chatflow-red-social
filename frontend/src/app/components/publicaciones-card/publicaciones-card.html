@@ -1,0 +1,113 @@
+<article class="card-publicacion">
+  <!-- Cabecera: Avatar, Nombre y Fecha -->
+  <header class="card-header">
+    <div class="autor-info">
+      @if (publicacion().autor.fotoPerfil) {
+        <img [src]="publicacion().autor.fotoPerfil" [alt]="publicacion().autor.nombre" class="autor-avatar" />
+      } @else {
+        <div class="autor-avatar-placeholder">
+          {{ publicacion().autor.nombre.charAt(0).toUpperCase() }}
+        </div>
+      }
+      <div class="autor-textos">
+        <div class="autor-nombre-linea">
+          <span class="autor-nombre">{{ publicacion().autor.nombre }} {{ publicacion().autor.apellido }}</span>
+          <span class="autor-username">&#64;{{ publicacion().autor.nombreUsuario }}</span>
+        </div>
+        <time class="post-fecha">{{ publicacion().createdAt | date:'d/M/yyyy, HH:mm' }}</time>
+      </div>
+    </div>
+
+    <!-- Boton de eliminar (solo autor o administrador) -->
+    @if (puedeEliminar()) {
+      <button
+        type="button"
+        class="btn-eliminar"
+        (click)="onEliminarClick()"
+        title="Eliminar publicación"
+        aria-label="Eliminar publicación"
+      >
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6"></polyline>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+          <line x1="10" y1="11" x2="10" y2="17"></line>
+          <line x1="14" y1="11" x2="14" y2="17"></line>
+        </svg>
+      </button>
+    }
+  </header>
+
+  <!-- Contenido principal: Titulo, Descripcion e Imagen opcional -->
+  <div class="card-body">
+    <h3 class="post-titulo">
+      <a [routerLink]="['/publicaciones', publicacion()._id]" class="post-titulo-link">
+        {{ publicacion().titulo }}
+      </a>
+    </h3>
+    <p class="post-descripcion">{{ publicacion().descripcion }}</p>
+
+    @if (publicacion().imagen) {
+      <div class="post-imagen-contenedor">
+        <img [src]="publicacion().imagen" [alt]="publicacion().titulo" class="post-imagen" loading="lazy" />
+      </div>
+    }
+  </div>
+
+  <!-- Pie: Boton de Me Gusta y Enlace a Comentarios -->
+  <footer class="card-footer">
+    <button
+      type="button"
+      class="btn-like"
+      [class.liked]="dioLike()"
+      [disabled]="!usuarioActual()"
+      (click)="onLikeClick()"
+      [title]="!usuarioActual() ? 'Iniciá sesión para dar me gusta' : (dioLike() ? 'Ya no me gusta' : 'Me gusta')"
+    >
+      <svg
+        width="18"
+        height="18"
+        viewBox="0 0 24 24"
+        [attr.fill]="dioLike() ? '#ef4444' : 'none'"
+        [attr.stroke]="dioLike() ? '#ef4444' : 'currentColor'"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+      >
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+      </svg>
+      <span class="like-contador">{{ publicacion().likes.length }}</span>
+    </button>
+
+    <!-- Enlace a la pantalla individual de detalle y comentarios -->
+    <a [routerLink]="['/publicaciones', publicacion()._id]" class="btn-comentarios-link" title="Ver publicación completa y comentar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span>{{ publicacion().comentarios?.length || 0 }}</span>
+    </a>
+  </footer>
+
+  <!-- Sección de Comentarios (Lectura de comentarios asociados) -->
+  <section class="card-comentarios">
+    <div class="comentarios-divisor"></div>
+    <div class="comentarios-header">
+      <span class="comentarios-titulo">Comentarios ({{ publicacion().comentarios?.length || 0 }})</span>
+    </div>
+
+    @if (publicacion().comentarios && publicacion().comentarios!.length > 0) {
+      <div class="comentarios-lista">
+        @for (c of publicacion().comentarios; track c._id || $index) {
+          <div class="comentario-item">
+            <span class="comentario-autor">&#64;{{ c.usuario.nombreUsuario || 'usuario' }}:</span>
+            <span class="comentario-texto">{{ c.mensaje }}</span>
+            @if (c.modificado) {
+              <span class="comentario-editado">(editado)</span>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="comentarios-vacio">Sin comentarios todavía</p>
+    }
+  </section>
+</article>

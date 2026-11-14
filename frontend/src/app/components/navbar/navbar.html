@@ -1,0 +1,37 @@
+<nav class="navbar">
+  <div class="navbar-brand">
+    <a routerLink="/publicaciones" class="brand-logo">ChatFlow</a>
+  </div>
+
+  <ul class="navbar-links">
+    <li>
+      <a routerLink="/publicaciones" routerLinkActive="active">Publicaciones</a>
+    </li>
+    <li>
+      <a routerLink="/mi-perfil" routerLinkActive="active">Mi Perfil</a>
+    </li>
+  </ul>
+
+  <div class="navbar-user">
+    @if (authService.usuarioActual(); as usuario) {
+      <div class="user-info">
+        <a routerLink="/mi-perfil" class="navbar-user-link" title="Ir a mi perfil">
+          @if (usuario.fotoPerfil) {
+            <img [src]="usuario.fotoPerfil" [alt]="usuario.nombre" class="user-avatar" />
+          } @else {
+            <div class="user-avatar-placeholder">
+              {{ usuario.nombre.charAt(0).toUpperCase() }}
+            </div>
+          }
+          <span class="user-name">&#64;{{ usuario.nombreUsuario }}</span>
+        </a>
+        <button type="button" class="btn-logout" (click)="authService.logout()">Cerrar Sesión</button>
+      </div>
+    } @else {
+      <div class="auth-buttons">
+        <a routerLink="/login" routerLinkActive="active" class="btn-nav">Ingresar</a>
+        <a routerLink="/registro" routerLinkActive="active" class="btn-nav btn-primary">Registrarse</a>
+      </div>
+    }
+  </div>
+</nav>

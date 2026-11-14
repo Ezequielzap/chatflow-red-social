@@ -1,0 +1,189 @@
+<main class="detalle-contenedor">
+  <!-- Botón Volver -->
+  <div class="navegacion-superior">
+    <a routerLink="/publicaciones" class="btn-volver">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      Volver al muro
+    </a>
+  </div>
+
+  @if (cargando()) {
+    <div class="cargando-box">
+      <div class="spinner"></div>
+      <p>Cargando publicación...</p>
+    </div>
+  } @else if (publicacion()) {
+    <!-- Publicación en Grande -->
+    <article class="publicacion-grande">
+      <header class="post-header">
+        <div class="autor-info">
+          @if (publicacion()!.autor.fotoPerfil) {
+            <img [src]="publicacion()!.autor.fotoPerfil" [alt]="publicacion()!.autor.nombre" class="autor-avatar" />
+          } @else {
+            <div class="autor-avatar-placeholder">
+              {{ publicacion()!.autor.nombre.charAt(0).toUpperCase() }}
+            </div>
+          }
+          <div class="autor-textos">
+            <div class="autor-nombre-linea">
+              <span class="autor-nombre">{{ publicacion()!.autor.nombre }} {{ publicacion()!.autor.apellido }}</span>
+              <span class="autor-username">&#64;{{ publicacion()!.autor.nombreUsuario }}</span>
+            </div>
+            <time class="post-fecha">{{ publicacion()!.createdAt | date:'d/M/yyyy, HH:mm' }}</time>
+          </div>
+        </div>
+      </header>
+
+      <div class="post-cuerpo">
+        <h1 class="post-titulo">{{ publicacion()!.titulo }}</h1>
+        <p class="post-descripcion">{{ publicacion()!.descripcion }}</p>
+
+        @if (publicacion()!.imagen) {
+          <div class="post-imagen-wrapper">
+            <img [src]="publicacion()!.imagen" [alt]="publicacion()!.titulo" class="post-imagen-grande" />
+          </div>
+        }
+      </div>
+
+      <footer class="post-footer">
+        <button
+          type="button"
+          class="btn-like"
+          [class.liked]="dioLike()"
+          [disabled]="!authService.usuarioActual()"
+          (click)="onToggleLike()"
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            [attr.fill]="dioLike() ? '#ef4444' : 'none'"
+            [attr.stroke]="dioLike() ? '#ef4444' : 'currentColor'"
+            stroke-width="2"
+          >
+            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path>
+          </svg>
+          <span>{{ publicacion()!.likes.length }}</span>
+        </button>
+      </footer>
+    </article>
+
+    <!-- Sección de Comentarios -->
+    <section class="seccion-comentarios">
+      <h2 class="comentarios-titulo">Comentarios ({{ totalComentarios() }})</h2>
+
+      <!-- Caja para escribir comentario -->
+      @if (authService.usuarioActual()) {
+        <div class="caja-comentar">
+          <textarea
+            [(ngModel)]="nuevoComentarioTexto"
+            placeholder="Escribí un comentario..."
+            rows="3"
+            class="textarea-comentario"
+          ></textarea>
+          <div class="comentar-acciones">
+            <button
+              type="button"
+              class="btn-comentar"
+              [disabled]="!nuevoComentarioTexto.trim() || enviandoComentario()"
+              (click)="onAgregarComentario()"
+            >
+              {{ enviandoComentario() ? 'Publicando...' : 'Comentar' }}
+            </button>
+          </div>
+        </div>
+      } @else {
+        <p class="aviso-login">
+          <a routerLink="/login" class="link-azul">Iniciá sesión</a> para dejar un comentario.
+        </p>
+      }
+
+      <!-- Listado de comentarios ordenados uno debajo del otro -->
+      <div class="lista-comentarios">
+        @for (c of comentarios(); track c._id || $index) {
+          <article class="comentario-card">
+            <div class="comentario-header">
+              <div class="comentario-autor">
+                <span class="autor-nombre">&#64;{{ c.usuario.nombreUsuario || 'usuario' }}</span>
+                <time class="comentario-fecha">{{ c.fecha | date:'d/M/yyyy, HH:mm' }}</time>
+                @if (c.modificado) {
+                  <span class="etiqueta-editado">(editado)</span>
+                }
+              </div>
+
+              <!-- Botón Editar (solo si es mi comentario) -->
+              @if (esMiComentario(c) && comentarioEnEdicionId() !== c._id) {
+                <button
+                  type="button"
+                  class="btn-accion-editar"
+                  (click)="iniciarEdicion(c)"
+                  title="Editar comentario"
+                >
+                  Editar
+                </button>
+              }
+            </div>
+
+            <!-- Vista o Formulario de Edición -->
+            @if (comentarioEnEdicionId() === c._id) {
+              <div class="edicion-box">
+                <textarea
+                  [(ngModel)]="textoEdicion"
+                  rows="2"
+                  class="textarea-edicion"
+                ></textarea>
+                <div class="edicion-botones">
+                  <button
+                    type="button"
+                    class="btn-cancelar"
+                    (click)="cancelarEdicion()"
+                  >
+                    Cancelar
+                  </button>
+                  <button
+                    type="button"
+                    class="btn-guardar"
+                    [disabled]="!textoEdicion.trim() || guardandoEdicion()"
+                    (click)="onGuardarEdicion(c._id!)"
+                  >
+                    {{ guardandoEdicion() ? 'Guardando...' : 'Guardar' }}
+                  </button>
+                </div>
+              </div>
+            } @else {
+              <p class="comentario-mensaje">{{ c.mensaje }}</p>
+            }
+          </article>
+        } @empty {
+          <p class="sin-comentarios">Todavía no hay comentarios en esta publicación. ¡Sé el primero en comentar!</p>
+        }
+      </div>
+
+      <!-- Botón Cargar Más -->
+      @if (comentarios().length < totalComentarios()) {
+        <div class="cargar-mas-wrapper">
+          <button
+            type="button"
+            class="btn-cargar-mas"
+            [disabled]="cargandoMas()"
+            (click)="onCargarMas()"
+          >
+            {{ cargandoMas() ? 'Cargando más comentarios...' : 'Cargar más comentarios' }}
+          </button>
+        </div>
+      }
+    </section>
+  }
+</main>
+
+<!-- Modal reutilizable para avisos -->
+<app-modal
+  [visible]="modalVisible()"
+  [titulo]="modalTitulo()"
+  [mensaje]="modalMensaje()"
+  [tipo]="modalTipo()"
+  (cerrar)="cerrarModal()"
+/>

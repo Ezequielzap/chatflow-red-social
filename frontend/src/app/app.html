@@ -1,0 +1,24 @@
+
+<app-navbar />
+<main class="main-container">
+  <router-outlet />
+</main>
+
+@if (authService.modalSesionVisible()) {
+<div class="modal-sesion-backdrop">
+  <div class="modal-sesion-card">
+    <div class="modal-sesion-header">
+      <h3>Tu sesión está por expirar</h3>
+    </div>
+    <div class="modal-sesion-body">
+      <p>Por seguridad, tu sesión se cerrará en:</p>
+      <div class="reloj-cuenta-regresiva">{{ authService.tiempoRestanteTexto() }}</div>
+      <p class="pregunta-extender">¿Deseás extenderla por otros 15 minutos?</p>
+    </div>
+    <div class="modal-sesion-footer">
+      <button type="button" class="btn-cancelar" (click)="authService.cerrarSesionDesdeModal()">Cerrar sesión</button>
+      <button type="button" class="btn-extender" (click)="authService.extenderSesion()">Extender sesión</button>
+    </div>
+  </div>
+</div>
+}

@@ -1,0 +1,116 @@
+<div class="registro-card">
+  <div class="registro-header">
+    <div class="registro-header-text">
+      <h2>Crear Cuenta</h2>
+      <p class="registro-subtitle">Completá tus datos para unirte a ChatFlow</p>
+    </div>
+
+    <div class="avatar-header-box">
+      <img [src]="fotoPerfilPreview()" alt="Previsualización" class="avatar-img-preview" />
+      <label for="archivoFoto" class="btn-subir-foto">
+        Seleccionar foto
+      </label>
+      <input
+        id="archivoFoto"
+        type="file"
+        accept="image/*"
+        (change)="onArchivoSeleccionado($event)"
+        class="file-input-oculto"
+      />
+    </div>
+  </div>
+
+  <form (ngSubmit)="onSubmit()">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" type="text" name="nombre" [(ngModel)]="nombre" placeholder="Tu nombre" />
+      </div>
+
+      <div class="form-group">
+        <label for="apellido">Apellido</label>
+        <input id="apellido" type="text" name="apellido" [(ngModel)]="apellido" placeholder="Tu apellido" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="correo">Correo Electrónico</label>
+        <input id="correo" type="email" name="correo" [(ngModel)]="correo" placeholder="ejemplo@correo.com" />
+      </div>
+
+      <div class="form-group">
+        <label for="nombreUsuario">Nombre de Usuario</label>
+        <input id="nombreUsuario" type="text" name="nombreUsuario" [(ngModel)]="nombreUsuario" placeholder="ej: usuario_123" />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="contrasena">Contraseña</label>
+        <input
+          id="contrasena"
+          type="password"
+          name="contrasena"
+          [(ngModel)]="contrasena"
+          placeholder="Mínimo 8 caracteres, 1 mayúscula y 1 número"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="repetirContrasena">Repetir Contraseña</label>
+        <input
+          id="repetirContrasena"
+          type="password"
+          name="repetirContrasena"
+          [(ngModel)]="repetirContrasena"
+          placeholder="Repetí la contraseña"
+        />
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label for="fechaNacimiento">Fecha de Nacimiento</label>
+        <input id="fechaNacimiento" type="date" name="fechaNacimiento" [(ngModel)]="fechaNacimiento" />
+      </div>
+
+      <div class="form-group">
+        <label for="perfil">Tipo de Perfil</label>
+        <select id="perfil" name="perfil" [(ngModel)]="perfil" class="select-perfil">
+          <option value="usuario">Usuario</option>
+          <option value="administrador">Administrador</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="descripcion">Descripción Breve (opcional)</label>
+      <textarea
+        id="descripcion"
+        name="descripcion"
+        [(ngModel)]="descripcion"
+        rows="2"
+        placeholder="Contanos algo sobre vos..."
+      ></textarea>
+    </div>
+
+    <button type="submit" class="btn-submit" [disabled]="cargando()">
+      {{ cargando() ? 'Creando cuenta...' : 'Registrarme' }}
+    </button>
+  </form>
+
+  <p class="registro-footer">
+    ¿Ya tenés una cuenta?
+    <a routerLink="/login">Iniciá sesión acá</a>
+  </p>
+</div>
+
+<!-- Modal propio sin usar alert() -->
+<app-modal
+  [visible]="modalVisible()"
+  [titulo]="modalTitulo()"
+  [mensaje]="modalMensaje()"
+  [tipo]="modalTipo()"
+  (cerrar)="cerrarModal()"
+/>

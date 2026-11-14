@@ -1,0 +1,549 @@
+.muro-container {
+  max-width: 680px;
+  margin: 30px auto;
+  padding: 0 16px 60px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.muro-header {
+  text-align: center;
+  border-bottom: 1px solid #27272a;
+  padding-bottom: 20px;
+}
+
+.muro-header h2 {
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: #ffffff;
+  margin: 0 0 6px 0;
+}
+
+.muro-subtitle {
+  color: #9ca3af;
+  font-size: 0.95rem;
+  margin: 0;
+}
+
+/* Formulario de Crear Post */
+.crear-post-card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 12px;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.crear-post-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  border-bottom: 1px solid #27272a;
+  padding-bottom: 12px;
+}
+
+.usuario-avatar-chico {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid #3f3f46;
+}
+
+.usuario-avatar-placeholder {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #3b82f6;
+  color: #ffffff;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.crear-post-usuario {
+  display: flex;
+  flex-direction: column;
+}
+
+.crear-post-nombre {
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.crear-post-username {
+  color: #9ca3af;
+  font-size: 0.8rem;
+}
+
+.crear-post-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.form-group label {
+  color: #e5e7eb;
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+
+.campo-obligatorio {
+  color: #ef4444;
+}
+
+.campo-opcional {
+  color: #6b7280;
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+.contador-chars {
+  color: #9ca3af;
+  font-size: 0.75rem;
+}
+
+.contador-chars.limite {
+  color: #ef4444;
+  font-weight: 600;
+}
+
+.input-control {
+  background: #09090b;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 10px 14px;
+  color: #ffffff;
+  font-size: 0.95rem;
+  outline: none;
+  transition: border-color 0.2s ease;
+  font-family: inherit;
+}
+
+.input-control:focus {
+  border-color: #3b82f6;
+}
+
+.textarea-control {
+  resize: none;
+  min-height: 90px;
+}
+
+.dropzone-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px dashed #3f3f46;
+  border-radius: 12px;
+  background: #111114;
+  padding: 24px 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.dropzone-box:hover {
+  border-color: #71717a;
+  background: #18181b;
+}
+
+.input-file-oculto {
+  display: none;
+}
+
+.dropzone-contenido {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.dropzone-icono-fila {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.dropzone-icono {
+  color: #9ca3af;
+}
+
+.dropzone-texto {
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #ffffff;
+}
+
+.dropzone-subtexto {
+  font-size: 0.8rem;
+  color: #71717a;
+}
+
+.imagen-preview-container {
+  position: relative;
+  border-radius: 8px;
+  overflow: hidden;
+  max-height: 240px;
+  border: 1px solid #27272a;
+  display: flex;
+  justify-content: center;
+  background: #09090b;
+}
+
+.imagen-preview {
+  width: 100%;
+  height: auto;
+  max-height: 240px;
+  object-fit: cover;
+}
+
+.btn-quitar-imagen {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: rgba(0, 0, 0, 0.75);
+  color: #ffffff;
+  border: 1px solid #3f3f46;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  font-size: 1.2rem;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-quitar-imagen:hover {
+  background: #ef4444;
+  border-color: #ef4444;
+}
+
+.crear-post-footer {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid #27272a;
+  padding-top: 12px;
+}
+
+.btn-publicar {
+  background: #3b82f6;
+  color: #ffffff;
+  border: none;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.9rem;
+  transition: background 0.2s ease;
+}
+
+.btn-publicar:hover:not(:disabled) {
+  background: #2563eb;
+}
+
+.btn-publicar:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Cartel para no logueados */
+.invitacion-login-card {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 12px;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: center;
+}
+
+.invitacion-textos h3 {
+  color: #ffffff;
+  font-size: 1.2rem;
+  margin: 0 0 6px 0;
+}
+
+.invitacion-textos p {
+  color: #9ca3af;
+  font-size: 0.9rem;
+  margin: 0;
+}
+
+.invitacion-botones {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.btn-primary {
+  background: #3b82f6;
+  color: #ffffff;
+  padding: 8px 18px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.btn-primary:hover {
+  background: #2563eb;
+}
+
+.btn-secondary {
+  background: transparent;
+  border: 1px solid #3f3f46;
+  color: #e5e7eb;
+  padding: 8px 18px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+.btn-secondary:hover {
+  background: #27272a;
+}
+
+/* Barra de Filtros */
+.barra-filtros {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.tabs-orden {
+  display: flex;
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 8px;
+  padding: 4px;
+  gap: 4px;
+}
+
+.tab-btn {
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+  padding: 6px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.tab-btn.activo {
+  background: #27272a;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.contador-total {
+  color: #6b7280;
+  font-size: 0.85rem;
+}
+
+/* Feed */
+.publicaciones-feed {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.feed-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.feed-cargando,
+.feed-vacio {
+  background: #18181b;
+  border: 1px dashed #27272a;
+  border-radius: 12px;
+  padding: 40px 20px;
+  text-align: center;
+  color: #9ca3af;
+}
+
+.feed-vacio h3 {
+  color: #ffffff;
+  margin: 0 0 6px 0;
+  font-size: 1.15rem;
+}
+
+.feed-vacio p {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border: 3px solid #27272a;
+  border-top-color: #3b82f6;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto 12px auto;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Paginación */
+.paginacion-nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding-top: 10px;
+}
+
+.btn-paginacion {
+  background: #18181b;
+  border: 1px solid #27272a;
+  color: #ffffff;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.85rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+}
+
+.btn-paginacion:hover:not(:disabled) {
+  background: #27272a;
+  border-color: #3f3f46;
+}
+
+.btn-paginacion:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.paginacion-indicador {
+  color: #9ca3af;
+  font-size: 0.85rem;
+}
+
+.paginacion-indicador strong {
+  color: #ffffff;
+}
+
+/* Modal de Confirmación para Eliminar */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-confirm-box {
+  background: #18181b;
+  border: 1px solid #27272a;
+  border-radius: 12px;
+  max-width: 440px;
+  width: 100%;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+}
+
+.modal-confirm-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.modal-confirm-header h3 {
+  color: #ffffff;
+  font-size: 1.2rem;
+  margin: 0;
+}
+
+.btn-close {
+  background: transparent;
+  border: none;
+  color: #9ca3af;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.btn-close:hover {
+  color: #ffffff;
+}
+
+.modal-confirm-body p {
+  color: #d1d5db;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.modal-confirm-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.btn-cancelar {
+  background: transparent;
+  border: 1px solid #3f3f46;
+  color: #e5e7eb;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 500;
+  font-size: 0.85rem;
+}
+
+.btn-cancelar:hover {
+  background: #27272a;
+}
+
+.btn-eliminar-confirm {
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.btn-eliminar-confirm:hover {
+  background: #dc2626;
+}
