@@ -125,3 +125,49 @@ En modo desarrollo, el frontend se comunica de forma transparente con el backend
 - **Rama de Trabajo Actual:** `rama-sprint-2` (contiene todo el código del Sprint 2 listo para evaluación).
 - **Rama Sprint 1:** `rama-sprint-1` (Pull Request #1 abierto hasta la defensa oral según indicación docente).
 - **Rama Principal:** `main` (se integrará mediante Pull Request al finalizar la cursada).
+
+---
+
+## Sprint #3 — Alcance Implementado
+
+### Frontend
+1. **Pantalla de Detalle de Publicación (`/publicaciones/:id`):**
+   - Vista individual y ampliada del post seleccionado al hacer clic en el título o en el botón de comentar desde el muro.
+   - Listado cronológico de comentarios con avatar, nombre de usuario, fecha y texto.
+2. **Sistema y Paginación de Comentarios:**
+   - Formulario para redactar y enviar comentarios con validación de campo no vacío.
+   - Paginación dinámica mediante botón **"Cargar más"**, que concatena los comentarios más antiguos a la lista visible sin recargar la página.
+3. **Edición de Comentarios Propios:**
+   - Botón de edición disponible únicamente para los comentarios creados por el usuario activo.
+   - Edición en línea con campo de texto interactivo, cancelación y guardado, reflejando la etiqueta *(editado)*.
+4. **Pantalla de Cargando (Splash Screen):**
+   - Pantalla inicial limpia y estilizada en la ruta raíz (`/`) con logotipo de ChatFlow y animación.
+   - Verificación automática del token JWT contra el backend; si es válido redirige a `/publicaciones`, y si expiró o no existe redirige a `/login`.
+5. **Control de Sesión con Contador y Modal:**
+   - Temporizador automático configurado a los 10 minutos de sesión activa.
+   - Modal global con reloj digital en cuenta regresiva de 5 minutos antes del vencimiento definitivo.
+   - Opciones para extender la sesión (renueva el token JWT por otros 15 minutos sin interrumpir al usuario) o cerrar sesión.
+
+### Backend
+1. **Submódulo de Comentarios (`comentarios.controller.ts`):**
+   - Esquema embebido `ComentarioSchema` dentro de `PublicacionSchema` con subdocumentos y marcas temporales.
+   - Endpoint `POST /publicaciones/:id/comentarios`: inserción del comentario con validación mediante `CrearComentarioDto`.
+   - Endpoint `GET /publicaciones/:id/comentarios`: listado con soporte de ordenación cronológica y paginación con `limit` y `offset`.
+   - Endpoint `PUT /publicaciones/:id/comentarios/:comentarioId`: edición restringida al autor del comentario (HTTP 403 Forbidden si no corresponde) y flag `modificado: true`.
+2. **Endpoint de Detalle de Publicación:**
+   - Endpoint `GET /publicaciones/:id`: devuelve la publicación con autor y usuarios de comentarios poblados.
+3. **Módulo de Autenticación con JWT (`@nestjs/jwt`):**
+   - Configuración de `JwtModule` con expiración estricta de 15 minutos (`signOptions: { expiresIn: '15m' }`).
+   - Generación de token firmado en `POST /auth/login` y `POST /auth/registro` con payload estándar (`sub`, `correo`, `nombreUsuario`, `perfil`).
+4. **Endpoints de Validación y Renovación de Sesión:**
+   - Endpoint `POST /auth/autorizar`: valida la firma criptográfica y expiración del token, verificando la persistencia del usuario en MongoDB.
+   - Endpoint `POST /auth/refrescar`: renueva el token por otros 15 minutos manteniendo los datos de sesión.
+
+---
+
+## Gestión de Ramas y Metodología Git
+
+- **Rama de Trabajo Actual:** `rama-sprint-3` (contiene todo el código del Sprint 3 listo para evaluación).
+- **Rama Sprint 2:** `rama-sprint-2` (Pull Request #2).
+- **Rama Sprint 1:** `rama-sprint-1` (Pull Request #1).
+- **Rama Principal:** `main` (se integrará mediante Pull Request al finalizar la cursada).

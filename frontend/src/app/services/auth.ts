@@ -39,11 +39,22 @@ export interface LoginData {
     contrasena: string;
 }
 
+export interface AuthResponse {
+    usuario: Usuario;
+    token: string;
+}
+
 @Injectable({
     providedIn: 'root',
 })
 
 export class AuthService {
+
+    constructor() {
+        if (this.usuarioActual() && this.obtenerToken()) {
+            this.iniciarTemporizadorSesion();
+        }
+    }
 
     //HttpClient:Es el motor de Angular para disparar peticiones HTTP (GET, POST) hacia nuestra API
     private readonly http = inject(HttpClient);
@@ -61,39 +72,49 @@ export class AuthService {
     //en la pantalla en cuanto este signal cambie de valor, sin necesidad de andar haciendo subscribe manuales.
     readonly usuarioActual = signal<Usuario | null>(this.obtenerSesionInicial());
 
-    // REGISTRO: envía los datos y actualiza la sesión
-    registro(datos: RegistroData): Observable<Usuario> {
-        return this.http.post<Usuario>(`${this.API_URL}/registro`, datos).pipe(
-            //TAP:sirve para ejecutar un "efecto secundario" sin modificar la respuesta.
-            //ej:si da ok -> se guarda en el local
 
-            //ACA ES DONDE VUELVE LA RESPUESTA
-            tap((usuario) => this.guardarSesion(usuario))
+    // Estados del Modal de Sesión 
+    readonly modalSesionVisible = signal(false);
+    readonly tiempoRestanteTexto = signal('05:00');
+
+    // Referencias a los temporizadores nativos de JavaScript
+    private timerAviso: any = null;
+    private timerCuentaRegresiva: any = null;
+    private segundosRestantes = 300; // 5 minutos = 300 segundos
+
+
+    // REGISTRO: envía los datos y actualiza la sesión con el token
+    registro(datos: RegistroData): Observable<AuthResponse> {
+        return this.http.post<AuthResponse>(`${this.API_URL}/registro`, datos).pipe(
+            tap((res) => this.guardarSesion(res))
         );
     }
-
-    // Login: envía identificador y clave, y guarda sesión si es exitoso
-    login(datos: LoginData): Observable<Usuario> {
-        return this.http.post<Usuario>(`${this.API_URL}/login`, datos).pipe(
-
-            //ACA ES DONDE VUELVE LA RESPUESTA
-            tap((usuario) => this.guardarSesion(usuario))
+    // Login: envía identificador y clave, y guarda sesión con el token si es exitoso
+    login(datos: LoginData): Observable<AuthResponse> {
+        return this.http.post<AuthResponse>(`${this.API_URL}/login`, datos).pipe(
+            tap((res) => this.guardarSesion(res))
         );
     }
 
     // Cierra la sesión y redirige al login
     //borra el registro de localStorage, pone el signal en null (haciendo que el Navbar vuelva a mostrar los botones de login) y redirige a la pantalla /login.
+    //agregá la limpieza de la clave del token
     logout(): void {
         localStorage.removeItem('usuario_red_social');
+        localStorage.removeItem('token_red_social');
         this.usuarioActual.set(null);
         this.router.navigate(['/login']);
+        this.detenerTemporizadores()
     }
 
     // Guarda en localStorage y actualiza el signal
     //Convierte el objeto a texto con JSON.stringify(), lo guarda en el almacenamiento del navegador (localStorage) y actualiza el signal con this.usuarioActual.set(usuario).
-    private guardarSesion(usuario: Usuario): void {
-        localStorage.setItem('usuario_red_social', JSON.stringify(usuario));
-        this.usuarioActual.set(usuario);
+    // Guarda en localStorage y actualiza el signal
+    private guardarSesion(resp: AuthResponse): void {
+        localStorage.setItem('usuario_red_social', JSON.stringify(resp.usuario));
+        localStorage.setItem('token_red_social', resp.token);
+        this.usuarioActual.set(resp.usuario);
+        this.iniciarTemporizadorSesion();
     }
 
     // Lee localStorage al iniciar la app
@@ -107,4 +128,97 @@ export class AuthService {
             return null;
         }
     }
+
+    // Retorna el token JWT almacenado en el navegador
+    obtenerToken(): string | null {
+        return localStorage.getItem('token_red_social');
+    }
+
+    // Valida contra el backend si el token sigue vigente
+    validarToken(token: string): Observable<{ usuario: Usuario }> {
+        return this.http.post<{ usuario: Usuario }>(`${this.API_URL}/autorizar`, { token });
+    }
+
+
+    // Solicita un nuevo token por 15 minutos adicionales
+    refrescarToken(): Observable<{ token: string }> {
+        const tokenActual = this.obtenerToken();
+        return this.http.post<{ token: string }>(`${this.API_URL}/refrescar`, { token: tokenActual }).pipe(
+            tap((res) => {
+                localStorage.setItem('token_red_social', res.token);
+            })
+        );
+    }
+
+
+    // Inicia el reloj: a los 10 minutos (600.000 ms) abre el modal de aviso
+    iniciarTemporizadorSesion(): void {
+        this.detenerTemporizadores();
+
+        // Si no hay usuario ni token, no corre reloj
+        if (!this.usuarioActual() || !this.obtenerToken()) return;
+
+        // A los 10 minutos exactos (600.000 ms), mostramos el modal con la cuenta regresiva de 5 minutos
+        this.timerAviso = setTimeout(() => {
+            this.abrirModalSesion();
+        }, 10 * 60 * 1000);
+    }
+
+    // Abre el modal e inicia la cuenta regresiva de los 5 minutos finales
+    private abrirModalSesion(): void {
+        this.segundosRestantes = 300;
+        this.actualizarTextoCuentaRegresiva();
+        this.modalSesionVisible.set(true);
+
+        this.timerCuentaRegresiva = setInterval(() => {
+            this.segundosRestantes--;
+            this.actualizarTextoCuentaRegresiva();
+
+            // Si se agotan los 5 minutos, la sesión expiró totalmente en el backend
+            if (this.segundosRestantes <= 0) {
+                this.detenerTemporizadores();
+                this.modalSesionVisible.set(false);
+                this.logout();
+            }
+        }, 1000);
+    }
+
+    private actualizarTextoCuentaRegresiva(): void {
+        const min = Math.floor(this.segundosRestantes / 60);
+        const seg = this.segundosRestantes % 60;
+        const texto = `${min.toString().padStart(2, '0')}:${seg.toString().padStart(2, '0')}`;
+        this.tiempoRestanteTexto.set(texto);
+    }
+
+    // Acción del botón "Extender Sesión" del modal
+    extenderSesion(): void {
+        this.refrescarToken().subscribe({
+            next: () => {
+                this.modalSesionVisible.set(false);
+                this.detenerTemporizadores();
+                this.iniciarTemporizadorSesion();
+            },
+            error: () => {
+                this.logout();
+            },
+        });
+    }
+
+    // Acción del botón "Cerrar Sesión" del modal
+    cerrarSesionDesdeModal(): void {
+        this.modalSesionVisible.set(false);
+        this.detenerTemporizadores();
+        this.logout();
+    }
+
+    private detenerTemporizadores(): void {
+        if (this.timerAviso) clearTimeout(this.timerAviso);
+        if (this.timerCuentaRegresiva) clearInterval(this.timerCuentaRegresiva);
+    }
+
+    // Método auxiliar para pruebas y defensa oral: dispara el modal de inmediato sin esperar 10 min
+    simularAvisoExpiracion(): void {
+        this.abrirModalSesion();
+    }
+
 }

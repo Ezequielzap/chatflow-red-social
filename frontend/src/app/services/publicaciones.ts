@@ -143,4 +143,51 @@ export class PublicacionesService {
             { body: { usuarioId, usuario_id: usuarioId } },
         );
     }
+
+        // 5. Obtener una publicación individual por ID (para verla en grande)
+    obtenerPorId(id: string): Observable<Publicacion> {
+        return this.http.get<Publicacion>(`${this.API_URL}/${id}`);
+    }
+
+    // 6. Agregar un nuevo comentario a una publicación
+    agregarComentario(
+        publicacionId: string,
+        usuarioId: string,
+        mensaje: string,
+    ): Observable<ComentarioPublicacion> {
+        return this.http.post<ComentarioPublicacion>(
+            `${this.API_URL}/${publicacionId}/comentarios`,
+            { usuarioId, mensaje },
+        );
+    }
+
+    // 7. Listar comentarios paginados de una publicación (para el botón "Cargar más")
+    obtenerComentarios(
+        publicacionId: string,
+        limit: number = 5,
+        offset: number = 0,
+    ): Observable<{ comentarios: ComentarioPublicacion[]; total: number; limit: number; offset: number }> {
+        const params = new HttpParams()
+            .set('limit', limit.toString())
+            .set('offset', offset.toString());
+
+        return this.http.get<{ comentarios: ComentarioPublicacion[]; total: number; limit: number; offset: number }>(
+            `${this.API_URL}/${publicacionId}/comentarios`,
+            { params },
+        );
+    }
+
+    // 8. Editar un comentario propio (marca modificado: true)
+    editarComentario(
+        publicacionId: string,
+        comentarioId: string,
+        usuarioId: string,
+        mensaje: string,
+    ): Observable<ComentarioPublicacion> {
+        return this.http.put<ComentarioPublicacion>(
+            `${this.API_URL}/${publicacionId}/comentarios/${comentarioId}`,
+            { usuarioId, mensaje },
+        );
+    }
+
 }

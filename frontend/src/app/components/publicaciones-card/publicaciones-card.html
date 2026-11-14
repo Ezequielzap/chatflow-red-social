@@ -39,7 +39,11 @@
 
   <!-- Contenido principal: Titulo, Descripcion e Imagen opcional -->
   <div class="card-body">
-    <h3 class="post-titulo">{{ publicacion().titulo }}</h3>
+    <h3 class="post-titulo">
+      <a [routerLink]="['/publicaciones', publicacion()._id]" class="post-titulo-link">
+        {{ publicacion().titulo }}
+      </a>
+    </h3>
     <p class="post-descripcion">{{ publicacion().descripcion }}</p>
 
     @if (publicacion().imagen) {
@@ -49,7 +53,7 @@
     }
   </div>
 
-  <!-- Pie: Boton de Me Gusta -->
+  <!-- Pie: Boton de Me Gusta y Enlace a Comentarios -->
   <footer class="card-footer">
     <button
       type="button"
@@ -73,6 +77,14 @@
       </svg>
       <span class="like-contador">{{ publicacion().likes.length }}</span>
     </button>
+
+    <!-- Enlace a la pantalla individual de detalle y comentarios -->
+    <a [routerLink]="['/publicaciones', publicacion()._id]" class="btn-comentarios-link" title="Ver publicación completa y comentar">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+      </svg>
+      <span>{{ publicacion().comentarios?.length || 0 }}</span>
+    </a>
   </footer>
 
   <!-- Sección de Comentarios (Lectura de comentarios asociados) -->

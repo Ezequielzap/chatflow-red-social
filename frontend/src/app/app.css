@@ -1,0 +1,86 @@
+.modal-sesion-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  backdrop-filter: blur(4px);
+  padding: 16px;
+}
+
+.modal-sesion-card {
+  background-color: #1a1a24;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 420px;
+  padding: 28px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+.modal-sesion-header h3 {
+  margin: 0 0 12px 0;
+  color: #ffffff;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.modal-sesion-body p {
+  color: #94a3b8;
+  font-size: 0.95rem;
+  margin: 8px 0;
+}
+
+.reloj-cuenta-regresiva {
+  font-size: 2.2rem;
+  font-weight: 800;
+  color: #60a5fa;
+  font-family: monospace;
+  letter-spacing: 2px;
+  margin: 16px 0;
+}
+
+.pregunta-extender {
+  color: #cbd5e1 !important;
+  font-weight: 500;
+}
+
+.modal-sesion-footer {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.btn-cancelar {
+  flex: 1;
+  background-color: #27273a;
+  color: #e2e8f0;
+  border: 1px solid #3f3f5a;
+  border-radius: 8px;
+  padding: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-cancelar:hover {
+  background-color: #323248;
+}
+
+.btn-extender {
+  flex: 1;
+  background-color: #3b82f6;
+  color: #ffffff;
+  border: none;
+  border-radius: 8px;
+  padding: 10px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
+
+.btn-extender:hover {
+  background-color: #2563eb;
+}

@@ -2,10 +2,11 @@ import { Component, input, output, computed } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Publicacion } from '../../services/publicaciones';
 import { Usuario } from '../../services/auth';
+import { RouterLink } from '@angular/router';
 
 @Component({
     selector: 'app-publicaciones-card',
-    imports: [DatePipe],
+    imports: [DatePipe,RouterLink],
     templateUrl: './publicaciones-card.html',
     styleUrl: './publicaciones-card.css',
 })
