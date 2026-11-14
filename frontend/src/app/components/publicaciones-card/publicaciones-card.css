@@ -184,3 +184,71 @@
 .like-contador {
   font-weight: 600;
 }
+
+.card-comentarios {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 4px;
+}
+
+.comentarios-divisor {
+  height: 1px;
+  background-color: #27272a;
+  margin-bottom: 4px;
+}
+
+.comentarios-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.comentarios-titulo {
+  color: #9ca3af;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.comentarios-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.comentario-item {
+  background: rgba(255, 255, 255, 0.03);
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #27272a;
+  font-size: 0.85rem;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.comentario-autor {
+  color: #3b82f6;
+  font-weight: 600;
+}
+
+.comentario-texto {
+  color: #e4e4e7;
+  word-break: break-word;
+}
+
+.comentario-editado {
+  color: #71717a;
+  font-size: 0.75rem;
+  font-style: italic;
+}
+
+.comentarios-vacio {
+  color: #71717a;
+  font-size: 0.8rem;
+  font-style: italic;
+  margin: 0;
+}

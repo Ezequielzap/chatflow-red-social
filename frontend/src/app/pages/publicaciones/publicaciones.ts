@@ -209,7 +209,10 @@ export class Publicaciones implements OnInit {
       return;
     }
 
-    this.publicacionesService.toggleLike(publicacionId, usuario._id).subscribe({
+    const pubActual = this.publicaciones().find((p) => p._id === publicacionId);
+    const yaDioLike = pubActual ? pubActual.likes.includes(usuario._id) : false;
+
+    this.publicacionesService.toggleLike(publicacionId, usuario._id, yaDioLike).subscribe({
       next: (res) => {
 
         //si el like fue agregado o quitado

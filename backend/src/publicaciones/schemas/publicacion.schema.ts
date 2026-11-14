@@ -4,6 +4,25 @@ import { Usuario } from '../../usuarios/schemas/usuario.schema.js';
 
 //definiendo el contrato de datos que MongoDB va a respetar para la colección de publicaciones
 
+// Esquema de subdocumento para Comentarios
+@Schema({ timestamps: true })
+export class Comentario {
+    _id?: mongoose.Types.ObjectId;
+
+    @Prop({ type: mongoose.Schema.Types.ObjectId, ref: 'Usuario', required: true })
+    usuario!: Usuario | mongoose.Types.ObjectId;
+
+    @Prop({ required: true, trim: true })
+    mensaje!: string;
+
+    @Prop({ default: false })
+    modificado!: boolean;
+
+    @Prop({ default: Date.now })
+    fecha!: Date;
+}
+export const ComentarioSchema = SchemaFactory.createForClass(Comentario);
+
 @Schema({ timestamps: true })
 
 export class Publicacion {
@@ -33,7 +52,11 @@ export class Publicacion {
     @Prop({ type: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Usuario' }], default: [] })
     likes!: mongoose.Types.ObjectId[];
 
-    // 6. Baja lógica: cuando se elimina, se cambia a false (no se borra físicamente)
+    // 6. Comentarios asociados a la publicación (Requisito Sprint 2 y Sprint 3)
+    @Prop({ type: [ComentarioSchema], default: [] })
+    comentarios!: Comentario[];
+
+    // 7. Baja lógica: cuando se elimina, se cambia a false (no se borra físicamente)
     @Prop({ default: true })
     activa!: boolean;
 }

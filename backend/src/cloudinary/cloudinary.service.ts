@@ -56,6 +56,33 @@ export class CloudinaryService {
     });
   }
 
+  // Sube una imagen en formato Base64 (Data URI) a Cloudinary para fotos de perfil
+  async subirBase64(
+    dataUri: string,
+    carpeta: string = 'chatflow/avatares',
+  ): Promise<{ url: string; publicId: string }> {
+    const opciones = this.opciones();
+
+    try {
+      const resultado = await cloudinary.uploader.upload(dataUri, {
+        ...opciones,
+        folder: carpeta,
+        resource_type: 'image',
+        allowed_formats: ['jpg', 'jpeg', 'png', 'webp'],
+        public_id: randomUUID(),
+        overwrite: false,
+      });
+
+      return {
+        url: resultado.secure_url,
+        publicId: resultado.public_id,
+      };
+    } catch (error) {
+      this.logger.error('Error al subir avatar en Base64 a Cloudinary', error);
+      throw new BadGatewayException('No se pudo subir la foto de perfil al servidor en la nube');
+    }
+  }
+
   // Elimina la imagen en Cloudinary
   async eliminar(publicId?: string): Promise<void> {
     if (!publicId) return;

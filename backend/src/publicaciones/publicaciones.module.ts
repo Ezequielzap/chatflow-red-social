@@ -4,10 +4,12 @@ import { PublicacionesController } from './publicaciones.controller.js';
 import { PublicacionesService } from './publicaciones.service.js';
 import { Publicacion, PublicacionSchema } from './schemas/publicacion.schema.js';
 import { CloudinaryModule } from '../cloudinary/cloudinary.module.js';
+import { Usuario, UsuarioSchema } from '../usuarios/schemas/usuario.schema.js';
 @Module({
   imports: [
     MongooseModule.forFeature([
       { name: Publicacion.name, schema: PublicacionSchema },
+      { name: Usuario.name, schema: UsuarioSchema },
     ]),
     CloudinaryModule,
   ],

@@ -4,6 +4,7 @@ import mongoose, { Model } from 'mongoose';
 import { Publicacion, PublicacionDocument, } from './schemas/publicacion.schema.js';
 import { CrearPublicacionDto } from './dto/crear-publicacion.dto.js';
 import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
+import { Usuario, UsuarioDocument } from '../usuarios/schemas/usuario.schema.js';
 
 @Injectable()
 
@@ -13,6 +14,8 @@ export class PublicacionesService {
         //Es como darle a este servicio las llaves para abrir, leer y escribir en la colección publicaciones de MongoDB Atlas.
         @InjectModel(Publicacion.name)
         private readonly publicacionModel: Model<PublicacionDocument>,
+        @InjectModel(Usuario.name)
+        private readonly usuarioModel: Model<UsuarioDocument>,
         //Inyectamos el servicio de Cloudinary para subir y eliminar fotos en la nube
         private readonly cloudinaryService: CloudinaryService,
     ) { }
@@ -150,6 +153,7 @@ export class PublicacionesService {
             this.publicacionModel
                 .find(filtro)
                 .populate('autor', 'nombre apellido nombreUsuario fotoPerfil')
+                .populate('comentarios.usuario', 'nombre apellido nombreUsuario fotoPerfil')
                 .sort({ createdAt: -1 })
                 .skip(off)
                 .limit(lim)
@@ -167,8 +171,8 @@ export class PublicacionesService {
     // 3. DAR Y QUITAR LIKE (Toggle)
     //funciona como un interruptor de la luz
 
-    async toggleLike(publicacionId: string, usuarioId: string) {
-
+    // 3.1 DAR LIKE (POST /publicaciones/:id/like)
+    async darLike(publicacionId: string, usuarioId: string) {
         if (!mongoose.Types.ObjectId.isValid(publicacionId)) {
             throw new BadRequestException('ID de publicación inválido');
         }
@@ -176,46 +180,87 @@ export class PublicacionesService {
             throw new BadRequestException('ID de usuario inválido');
         }
 
-        const publicacion = await this.publicacionModel.findById(publicacionId);
-        if (!publicacion || !publicacion.activa) {
-            throw new NotFoundException('Publicación no encontrada');
+        const uId = new mongoose.Types.ObjectId(usuarioId);
+
+        // Operación atómica: busca la publicación activa donde el usuario NO esté en el array
+        const publicacion = await this.publicacionModel.findOneAndUpdate(
+            {
+                _id: publicacionId,
+                activa: true,
+                likes: { $ne: uId },
+            },
+            {
+                $addToSet: { likes: uId },
+            },
+            { returnDocument: 'after' },
+        );
+
+        // Si no encontró el documento, es porque la publicación no existe, no está activa, o el usuario YA dio like
+        if (!publicacion) {
+            // Verificamos si no existe o si ya tenía like para dar un mensaje exacto
+            const existe = await this.publicacionModel.findOne({ _id: publicacionId, activa: true });
+            if (!existe) {
+                throw new NotFoundException('Publicación no encontrada');
+            }
+            throw new BadRequestException('Ya le diste me gusta a esta publicación');
+        }
+
+        return {
+            dioLike: true,
+            totalLikes: publicacion.likes.length,
+        };
+    }
+
+    // 3.2 QUITAR LIKE (DELETE /publicaciones/:id/like)
+    async quitarLike(publicacionId: string, usuarioId: string) {
+        if (!mongoose.Types.ObjectId.isValid(publicacionId)) {
+            throw new BadRequestException('ID de publicación inválido');
+        }
+        if (!mongoose.Types.ObjectId.isValid(usuarioId)) {
+            throw new BadRequestException('ID de usuario inválido');
         }
 
         const uId = new mongoose.Types.ObjectId(usuarioId);
-        //Verifica que la publicación exista y que esté activa. Si no existe, lanza NotFoundException (HTTP 404).
-        //Con .some(), revisa si el ID del usuario ya está adentro del arreglo likes
-        const yaDioLike = publicacion.likes.some((id) => id.toString() === usuarioId);
 
-        if (yaDioLike) {
+        // Operación atómica: busca la publicación activa donde el usuario SÍ esté en el array
+        const publicacion = await this.publicacionModel.findOneAndUpdate(
+            {
+                _id: publicacionId,
+                activa: true,
+                likes: uId,
+            },
+            {
+                $pull: { likes: uId },
+            },
+            { returnDocument: 'after' },
+        );
 
-            //Si ya dio like: Usamos el operador $pull de MongoDB
-            await this.publicacionModel.findByIdAndUpdate(publicacionId, {
-                $pull: { likes: uId },});
-            //$pull busca el ID adentro del array y lo extirpa. Retorna dioLike: false.
-            return { dioLike: false, totalLikes: publicacion.likes.length - 1 };
-        
-        } 
-        
-        else {
-            // Si no dio like, lo agregamos ($addToSet evita duplicados)
-            await this.publicacionModel.findByIdAndUpdate(publicacionId, {
-                $addToSet: { likes: uId },});
-                //$addToSet agrega el ID al array solo si no existe
-
-            //Angular pinta el botón de azul o gris y actualiza el número de likes 
-            // en tiempo real sin recargar la página.    
-            return { dioLike: true, totalLikes: publicacion.likes.length + 1 };
+        // Si no encontró el documento, es porque la publicación no existe o el usuario NO dio like
+        if (!publicacion) {
+            const existe = await this.publicacionModel.findOne({ _id: publicacionId, activa: true });
+            if (!existe) {
+                throw new NotFoundException('Publicación no encontrada');
+            }
+            throw new BadRequestException('No le habías dado me gusta a esta publicación');
         }
+
+        return {
+            dioLike: false,
+            totalLikes: publicacion.likes.length,
+        };
     }
 
     //-------------------------------------------------------------------------------------
 
     // 4. BAJA LÓGICA (Solo por autor o administrador)
-    async eliminar(publicacionId: string,usuarioId: string,esAdmin: boolean = false,) {
+    async eliminar(publicacionId: string, usuarioId: string) {
 
         //Verifica que publicacionId cumpla con el formato de 24 caracteres
         if (!mongoose.Types.ObjectId.isValid(publicacionId)) {
             throw new BadRequestException('ID de publicación inválido');
+        }
+        if (!mongoose.Types.ObjectId.isValid(usuarioId)) {
+            throw new BadRequestException('ID de usuario inválido');
         }
 
         //busca la publicacion si no existe (este inactiva o ya fue eliminada) devulve un error
@@ -224,12 +269,18 @@ export class PublicacionesService {
             throw new NotFoundException('Publicación no encontrada');
         }
 
-        //CONTROL DE ACCESO Y PERMISOS
-        
+        //CONTROL DE ACCESO Y PERMISOS VERIFICADOS EN EL SERVIDOR
+        //Buscamos al usuario en la base de datos para no confiar en datos manipulables del cliente
+        const usuario = await this.usuarioModel.findById(usuarioId);
+        if (!usuario) {
+            throw new NotFoundException('Usuario no encontrado');
+        }
+
         //Compara el ID del autor de la publicación contra el ID del usuario que intenta borrarla.
         const esAutor = publicacion.autor.toString() === usuarioId;
+        const esAdmin = usuario.perfil === 'administrador';
         
-        //Si no coinciden y el usuario no tiene rol de administrador
+        //Si no coinciden y el usuario no tiene rol de administrador en el servidor
         //corta la ejecucucion y lanza error
         if (!esAutor && !esAdmin) {
             throw new ForbiddenException(

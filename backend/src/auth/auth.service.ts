@@ -1,6 +1,7 @@
 import { Injectable, BadRequestException, ConflictException, UnauthorizedException } from '@nestjs/common';
 import bcrypt from 'bcryptjs';
 import { UsuariosService } from '../usuarios/usuarios.service.js';
+import { CloudinaryService } from '../cloudinary/cloudinary.service.js';
 import { RegistroDto } from './dto/registro.dto.js';
 import { LoginDto } from './dto/login.dto.js';
 
@@ -8,7 +9,10 @@ import { LoginDto } from './dto/login.dto.js';
 @Injectable()
 export class AuthService {
 
-    constructor(private readonly usuariosService: UsuariosService) { }
+    constructor(
+        private readonly usuariosService: UsuariosService,
+        private readonly cloudinaryService: CloudinaryService,
+    ) { }
 
     //flujo del registro
     async registro(dto: RegistroDto) {
@@ -33,14 +37,22 @@ export class AuthService {
         const salt = await bcrypt.genSalt(10);
         const contrasenaHasheada = await bcrypt.hash(dto.contrasena, salt);
 
-        //5-preparar datos y guardar en mongoDB
+        //5-Si el usuario subió una foto en Base64, la subimos a Cloudinary para guardar solo la URL limpia en MongoDB
+        let fotoUrl = dto.fotoPerfil;
+        if (fotoUrl && fotoUrl.startsWith('data:image')) {
+            const subida = await this.cloudinaryService.subirBase64(fotoUrl, 'chatflow/avatares');
+            fotoUrl = subida.url;
+        }
+
+        //6-preparar datos y guardar en mongoDB
         const { repetirContrasena, ...datosParaGuardar } = dto;
         const nuevoUsuario = await this.usuariosService.create({
             ...datosParaGuardar,
+            fotoPerfil: fotoUrl,
             contrasena: contrasenaHasheada
         })
 
-        //6-devolver los datos del usuario sin la contraseña
+        //7-devolver los datos del usuario sin la contraseña
         const usuarioObj = nuevoUsuario.toObject();
         delete (usuarioObj as any).contrasena;
         return usuarioObj;

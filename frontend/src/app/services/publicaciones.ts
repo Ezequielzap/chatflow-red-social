@@ -14,6 +14,21 @@ export interface AutorPublicacion {
     fotoPerfil?: string;
 }
 
+export interface ComentarioPublicacion {
+    _id?: string;
+    usuario: {
+        _id?: string;
+        nombre?: string;
+        apellido?: string;
+        nombreUsuario?: string;
+        fotoPerfil?: string;
+    };
+    mensaje: string;
+    modificado?: boolean;
+    createdAt?: string;
+    fecha?: string;
+}
+
 export interface Publicacion {
     _id: string;
     titulo: string;
@@ -21,6 +36,7 @@ export interface Publicacion {
     imagen?: string;
     autor: AutorPublicacion;
     likes: string[];
+    comentarios?: ComentarioPublicacion[];
     activa: boolean;
     createdAt: string;
     updatedAt: string;
@@ -89,24 +105,42 @@ export class PublicacionesService {
 
     
     // 3. Dar o quitar like
-    //Llama al endpoint POST /publicaciones/:id/like que programamos en NestJS. 
+    //Llama al endpoint POST o DELETE /publicaciones/:id/like que programamos en NestJS. 
     // El backend se fija si el usuario ya le había dado like o no, lo agrega o lo quita de la base de datos, y nos avisa el nuevo estado.
-    toggleLike(publicacionId: string, usuarioId: string): Observable<RespuestaLike> {
+
+    // 3.1 Dar me gusta (POST /publicaciones/:id/like)
+    darLike(publicacionId: string, usuarioId: string): Observable<RespuestaLike> {
         return this.http.post<RespuestaLike>(
             `${this.API_URL}/${publicacionId}/like`,
-            { usuarioId },
+            { usuarioId, usuario_id: usuarioId },
         );
+    }
+
+    // 3.2 Quitar me gusta (DELETE /publicaciones/:id/like)
+    quitarLike(publicacionId: string, usuarioId: string): Observable<RespuestaLike> {
+        return this.http.delete<RespuestaLike>(
+            `${this.API_URL}/${publicacionId}/like`,
+            { body: { usuarioId, usuario_id: usuarioId } },
+        );
+    }
+
+    // 3.3 Toggle inteligente: deriva a darLike o quitarLike según el estado actual
+    toggleLike(publicacionId: string, usuarioId: string, yaDioLike: boolean = false): Observable<RespuestaLike> {
+        return yaDioLike
+            ? this.quitarLike(publicacionId, usuarioId)
+            : this.darLike(publicacionId, usuarioId);
     }
 
 
     // 4. Eliminar publicación (baja lógica)
     //Llama a DELETE /publicaciones/:id
     //el método .delete() permite pasar un objeto con { body: ... }. 
-    // Le mandamos quién es el usuario y si es administrador, para que el backend valide si tiene permiso antes de dar la baja lógica.
-    eliminar(publicacionId: string, usuarioId: string, esAdmin: boolean = false): Observable<{ mensaje: string }> {
+    // Le mandamos el identificador del usuario para que el backend busque su perfil en la base de datos
+    // y compruebe en el servidor si es el autor o un administrador antes de autorizar la baja lógica.
+    eliminar(publicacionId: string, usuarioId: string, _esAdmin: boolean = false): Observable<{ mensaje: string }> {
         return this.http.delete<{ mensaje: string }>(
             `${this.API_URL}/${publicacionId}`,
-            { body: { usuarioId, esAdmin } },
+            { body: { usuarioId, usuario_id: usuarioId } },
         );
     }
 }

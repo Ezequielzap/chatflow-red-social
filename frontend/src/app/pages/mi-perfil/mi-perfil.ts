@@ -80,10 +80,13 @@ export class MiPerfil implements OnInit {
     const usuario = this.authService.usuarioActual();
     if (!usuario) return;
 
+    const pubActual = this.misPublicaciones().find((p) => p._id === publicacionId);
+    const yaDioLike = pubActual ? pubActual.likes.includes(usuario._id) : false;
+
     //Si el usuario le da me gusta a uno de sus propios posteos desde su perfil
     //el evento se envía al backend y mediante .update() 
     //de Signals se actualiza la lista local al instante sin recargar la pantalla.
-    this.publicacionesService.toggleLike(publicacionId, usuario._id).subscribe({
+    this.publicacionesService.toggleLike(publicacionId, usuario._id, yaDioLike).subscribe({
       next: (res) => {
         this.misPublicaciones.update((actuales) =>
           actuales.map((pub) => {

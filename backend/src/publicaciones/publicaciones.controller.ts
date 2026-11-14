@@ -46,32 +46,34 @@ export class PublicacionesController {
 
 
     // 3. DAR Y QUITAR LIKE (POST y DELETE /publicaciones/:id/like)
-    // Atiende tanto por POST como por DELETE para cumplir al 100% con la consigna
+    // Atiende tanto por POST como por DELETE 
     @Post(':id/like')
-    async darLike(
+    darLike(
         @Param('id') id: string,
-        @Body('usuarioId') usuarioId: string,
+        @Body('usuario_id') usuario_id?: string,
+        @Body('usuarioId') usuarioId?: string,
     ) {
-        return this.publicacionesService.toggleLike(id, usuarioId);
+        return this.publicacionesService.darLike(id, usuarioId || usuario_id || '');
     }
-
     @Delete(':id/like')
-    async quitarLike(
+    quitarLike(
         @Param('id') id: string,
-        @Body('usuarioId') usuarioId: string,
+        @Body('usuario_id') usuario_id?: string,
+        @Body('usuarioId') usuarioId?: string,
     ) {
-        return this.publicacionesService.toggleLike(id, usuarioId);
+        return this.publicacionesService.quitarLike(id, usuarioId || usuario_id || '');
     }
 
 
 
     // 4. BAJA LÓGICA (DELETE /publicaciones/:id)
+    // El rol de administrador se comprueba directamente en el servidor buscando el usuario por su ID
     @Delete(':id')
     async eliminar(
         @Param('id') id: string,
-        @Body('usuarioId') usuarioId: string,
-        @Body('esAdmin') esAdmin?: boolean,
+        @Body('usuarioId') usuarioId?: string,
+        @Body('usuario_id') usuario_id?: string,
     ) {
-        return this.publicacionesService.eliminar(id, usuarioId, esAdmin);
+        return this.publicacionesService.eliminar(id, usuarioId || usuario_id || '');
     }
 }

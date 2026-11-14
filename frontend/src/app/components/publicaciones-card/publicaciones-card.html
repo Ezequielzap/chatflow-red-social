@@ -74,4 +74,28 @@
       <span class="like-contador">{{ publicacion().likes.length }}</span>
     </button>
   </footer>
+
+  <!-- Sección de Comentarios (Lectura de comentarios asociados) -->
+  <section class="card-comentarios">
+    <div class="comentarios-divisor"></div>
+    <div class="comentarios-header">
+      <span class="comentarios-titulo">Comentarios ({{ publicacion().comentarios?.length || 0 }})</span>
+    </div>
+
+    @if (publicacion().comentarios && publicacion().comentarios!.length > 0) {
+      <div class="comentarios-lista">
+        @for (c of publicacion().comentarios; track c._id || $index) {
+          <div class="comentario-item">
+            <span class="comentario-autor">&#64;{{ c.usuario.nombreUsuario || 'usuario' }}:</span>
+            <span class="comentario-texto">{{ c.mensaje }}</span>
+            @if (c.modificado) {
+              <span class="comentario-editado">(editado)</span>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="comentarios-vacio">Sin comentarios todavía</p>
+    }
+  </section>
 </article>
