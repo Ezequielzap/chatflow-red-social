@@ -23,14 +23,18 @@ export class CloudinaryService {
   }
 
   // Sube el buffer a Cloudinary usando upload_stream
-  async subir(
-    buffer: Buffer,
-    carpeta: string = 'chatflow/publicaciones',
-  ): Promise<{ url: string; publicId: string }> {
+  async subir(buffer: Buffer,carpeta: string = 'chatflow/publicaciones',): Promise<{ url: string; publicId: string }> {
+    
     const opciones = this.opciones();
 
     return new Promise((resolve, reject) => {
+      
+      //canal de datos q convierte el buffer ->  flujo continuo de partes q se envian a cloudinary
+      //es una tuberia para subirlo de forma segura a la nube
+
       const stream = cloudinary.uploader.upload_stream(
+        
+        //configuramos los parametros del destino 
         {
           ...opciones,
           folder: carpeta,
@@ -44,6 +48,7 @@ export class CloudinaryService {
             this.logger.error('Error al subir a Cloudinary', error);
             return reject(new BadGatewayException('No se pudo subir la imagen al servidor en la nube'));
           }
+          //enviamos a la URL 
           resolve({
             url: resultado.secure_url,
             publicId: resultado.public_id,
@@ -51,13 +56,15 @@ export class CloudinaryService {
         },
       );
 
-      // Enviamos el buffer al stream
+      // Enviamos el buffer al stream cierra la tuberia | envio completado a cloudinary
       stream.end(buffer);
     });
   }
 
   // Sube una imagen en formato Base64 (Data URI) a Cloudinary para fotos de perfil
+  //SE USA CUANDO NOS REGISTRAMOS PARA PREVISUALIZAR LA FOTO DE PERFIL
   async subirBase64(
+
     dataUri: string,
     carpeta: string = 'chatflow/avatares',
   ): Promise<{ url: string; publicId: string }> {

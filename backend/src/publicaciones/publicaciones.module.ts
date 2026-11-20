@@ -6,6 +6,8 @@ import { PublicacionesService } from './publicaciones.service.js';
 import { Publicacion, PublicacionSchema } from './schemas/publicacion.schema.js';
 import { CloudinaryModule } from '../cloudinary/cloudinary.module.js';
 import { Usuario, UsuarioSchema } from '../usuarios/schemas/usuario.schema.js';
+import { AuthModule } from '../auth/auth.module.js';
+
 @Module({
   imports: [
     MongooseModule.forFeature([
@@ -13,6 +15,7 @@ import { Usuario, UsuarioSchema } from '../usuarios/schemas/usuario.schema.js';
       { name: Usuario.name, schema: UsuarioSchema },
     ]),
     CloudinaryModule,
+    AuthModule
   ],
   controllers: [PublicacionesController, ComentariosController],
   providers: [PublicacionesService],

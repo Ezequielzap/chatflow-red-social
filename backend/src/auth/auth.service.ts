@@ -47,7 +47,10 @@ export class AuthService {
         }
 
         //6-preparar datos y guardar en mongoDB
+        //evita q la contraseña duplicada se guarde en la BD
+
         const { repetirContrasena, ...datosParaGuardar } = dto;
+        
         const nuevoUsuario = await this.usuariosService.create({
             ...datosParaGuardar,
             fotoPerfil: fotoUrl,

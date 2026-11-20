@@ -19,7 +19,7 @@ export class CrearPublicacionDto {
     imagen?: string;
 
     //valida que el ID del autor tenga el formato exacto de 24 caracteres hexadecimales de MongoDB Atlas, evitando que alguien mande IDs corruptos
-    @IsNotEmpty({ message: 'El ID del autor es obligatorio' })
+    @IsOptional({ message: 'El ID del autor es obligatorio' })
     @IsMongoId({ message: 'El ID del autor debe ser un ObjectId válido de MongoDB' })
     autor!: string;
 }

@@ -1,12 +1,12 @@
-import { IsNotEmpty, IsString, IsMongoId, MaxLength } from 'class-validator';
+import { IsNotEmpty, IsString, IsMongoId, MaxLength,IsOptional } from 'class-validator';
 
 // Contrato de datos para crear un nuevo comentario en una publicación
 export class CrearComentarioDto {
 
     // Valida que el ID del usuario tenga los 24 caracteres hexadecimales de MongoDB
-    @IsNotEmpty({ message: 'El ID del usuario es obligatorio' })
+    @IsOptional() // <-- Cambiamos IsNotEmpty por IsOptional
     @IsMongoId({ message: 'El ID del usuario debe ser un ObjectId válido de MongoDB' })
-    usuarioId!: string;
+    usuarioId?: string;
 
     // Valida que el mensaje no esté vacío y no supere un límite razonable
     @IsNotEmpty({ message: 'El mensaje del comentario no puede estar vacío' })

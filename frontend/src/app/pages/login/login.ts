@@ -23,14 +23,14 @@ export class Login {
     }
   }
 
-  // Variables vinculadas al formulario con [(ngModel)] (estilo CineFlow)
+  // Variables 
   identificador = '';
   contrasena = '';
 
   // Estados visuales con Signals
   readonly cargando = signal(false);
 
-  // Estados del Modal (sin alert)
+  // Estados del Modal 
   readonly modalVisible = signal(false);
   readonly modalTitulo = signal('Aviso');
   readonly modalMensaje = signal('');

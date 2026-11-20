@@ -11,18 +11,20 @@ import { Modal } from '../../components/modal/modal';
   styleUrl: './registro.css',
 })
 export class Registro {
+
   // AuthService (para mandarle los datos a NestJS) y Router (para navegar cuando termine)
   private readonly authService = inject(AuthService);
   private readonly router = inject(Router);
 
   constructor() {
+
     // Si el usuario ya tiene sesión iniciada, lo redirige directo a las publicaciones
     if (this.authService.usuarioActual()) {
       this.router.navigate(['/publicaciones']);
     }
   }
 
-  // Variables vinculadas al formulario con [(ngModel)] (estilo CineFlow)
+  // Variables 
   nombre = '';
   apellido = '';
   correo = '';
@@ -31,6 +33,7 @@ export class Registro {
   repetirContrasena = '';
   fechaNacimiento = '';
   descripcion = '';
+  //por defecto es usuario 
   perfil: 'usuario' | 'administrador' = 'usuario';
 
   // Imagen de perfil por defecto 

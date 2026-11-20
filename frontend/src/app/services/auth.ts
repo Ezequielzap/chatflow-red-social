@@ -150,31 +150,57 @@ export class AuthService {
         );
     }
 
-
-    // Inicia el reloj: a los 10 minutos (600.000 ms) abre el modal de aviso
+    // Decodifica el payload del JWT para obtener el timestamp 'exp' en milisegundos
+    private obtenerExpiraTokenMs(): number | null {
+        const token = this.obtenerToken();
+        if (!token) return null;
+        try {
+            const payloadBase64 = token.split('.')[1];
+            // Decodifica Base64Url a texto JSON
+            const payloadJson = atob(payloadBase64.replace(/-/g, '+').replace(/_/g, '/'));
+            const payload = JSON.parse(payloadJson);
+            return payload.exp ? payload.exp * 1000 : null;
+        } catch {
+            return null;
+        }
+    }
+    
+    // Inicia el reloj calculando el tiempo REAL desde el exp del JWT (no reinicia a 10 min con F5)
     iniciarTemporizadorSesion(): void {
         this.detenerTemporizadores();
-
-        // Si no hay usuario ni token, no corre reloj
+        
         if (!this.usuarioActual() || !this.obtenerToken()) return;
-
-        // A los 10 minutos exactos (600.000 ms), mostramos el modal con la cuenta regresiva de 5 minutos
+        const expiraMs = this.obtenerExpiraTokenMs();
+        // Si no se puede leer el exp, usamos 15 min de respaldo
+        const tiempoRestanteTotalMs = expiraMs ? expiraMs - Date.now() : 15 * 60 * 1000;
+        // 1. Si el token ya venció según la hora actual
+        if (tiempoRestanteTotalMs <= 0) {
+            this.logout();
+            return;
+        }
+        const cincoMinutosMs = 5 * 60 * 1000;
+        // 2. Si quedan menos de 5 minutos (ej: el usuario recargó con F5 cuando ya estaba por vencer)
+        if (tiempoRestanteTotalMs <= cincoMinutosMs) {
+            const segundos = Math.max(1, Math.floor(tiempoRestanteTotalMs / 1000));
+            this.abrirModalSesion(segundos);
+            return;
+        }
+        // 3. Si quedan más de 5 minutos, programamos el aviso para que aparezca exactamente a los 5 min antes del fin
+        const tiempoHastaAvisoMs = tiempoRestanteTotalMs - cincoMinutosMs;
         this.timerAviso = setTimeout(() => {
-            this.abrirModalSesion();
-        }, 10 * 60 * 1000);
+            this.abrirModalSesion(300);
+        }, tiempoHastaAvisoMs);
     }
-
-    // Abre el modal e inicia la cuenta regresiva de los 5 minutos finales
-    private abrirModalSesion(): void {
-        this.segundosRestantes = 300;
+    // Abre el modal e inicia la cuenta regresiva con los segundos exactos
+    private abrirModalSesion(segundos: number = 300): void {
+        this.segundosRestantes = segundos;
         this.actualizarTextoCuentaRegresiva();
         this.modalSesionVisible.set(true);
-
+        if (this.timerCuentaRegresiva) clearInterval(this.timerCuentaRegresiva);
         this.timerCuentaRegresiva = setInterval(() => {
             this.segundosRestantes--;
             this.actualizarTextoCuentaRegresiva();
-
-            // Si se agotan los 5 minutos, la sesión expiró totalmente en el backend
+            // Si se agotan los segundos, el token expiró en el backend
             if (this.segundosRestantes <= 0) {
                 this.detenerTemporizadores();
                 this.modalSesionVisible.set(false);

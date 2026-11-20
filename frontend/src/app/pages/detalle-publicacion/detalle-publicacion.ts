@@ -17,6 +17,7 @@ import { Modal } from '../../components/modal/modal';
   styleUrl: './detalle-publicacion.css',
 })
 export class DetallePublicacion implements OnInit {
+
   // -----------------------------------------------------------------------------------
   // 1. SERVICIOS INYECTADOS
   // -----------------------------------------------------------------------------------
@@ -28,6 +29,7 @@ export class DetallePublicacion implements OnInit {
   protected readonly publicacionesService = inject(PublicacionesService);
   // AuthService: Provee la información del usuario conectado en sesión (ID, nombre, rol)
   protected readonly authService = inject(AuthService);
+ 
   // -----------------------------------------------------------------------------------
   // 2. ESTADOS REACTIVOS (Publicación individual)
   // -----------------------------------------------------------------------------------
@@ -35,6 +37,7 @@ export class DetallePublicacion implements OnInit {
   readonly publicacion = signal<Publicacion | null>(null);
   // Controla el spinner de carga inicial de la pantalla
   readonly cargando = signal<boolean>(true);
+ 
   // -----------------------------------------------------------------------------------
   // 3. ESTADOS DE COMENTARIOS Y PAGINACIÓN ("Cargar más")
   // -----------------------------------------------------------------------------------
@@ -48,6 +51,7 @@ export class DetallePublicacion implements OnInit {
   readonly offsetComentarios = signal<number>(0);
   // Indica si se están descargando más comentarios al tocar el botón "Cargar más"
   readonly cargandoMas = signal<boolean>(false);
+ 
   // -----------------------------------------------------------------------------------
   // 4. ESTADO PARA CREAR UN NUEVO COMENTARIO
   // -----------------------------------------------------------------------------------
@@ -55,6 +59,7 @@ export class DetallePublicacion implements OnInit {
   nuevoComentarioTexto = '';
   // Deshabilita el botón "Comentar" mientras se envía la petición HTTP para evitar duplicados
   readonly enviandoComentario = signal<boolean>(false);
+  
   // -----------------------------------------------------------------------------------
   // 5. ESTADO PARA EDICIÓN DE COMENTARIO PROPIO
   // -----------------------------------------------------------------------------------
@@ -64,6 +69,8 @@ export class DetallePublicacion implements OnInit {
   textoEdicion = '';
   // Deshabilita el botón "Guardar" mientras se procesa la edición en el backend
   readonly guardandoEdicion = signal<boolean>(false);
+  
+  
   // -----------------------------------------------------------------------------------
   // 6. ESTADOS DEL MODAL (Feedback visual sin usar alert())
   // -----------------------------------------------------------------------------------
@@ -106,7 +113,7 @@ export class DetallePublicacion implements OnInit {
   // -----------------------------------------------------------------------------------
   // 9. CARGA Y PAGINACIÓN DE COMENTARIOS ("Cargar más")
   // -----------------------------------------------------------------------------------
-  // Cumple con la consigna: "En la primera carga debe llegar una cantidad limitada,
+  // "En la primera carga debe llegar una cantidad limitada,
   // dónde sólo si el usuario presiona 'cargar más' se seguirán trayendo sin dejar de mostrar los anteriores".
   cargarComentarios(id: string, offset: number): void {
     if (offset > 0) this.cargandoMas.set(true);
@@ -116,8 +123,12 @@ export class DetallePublicacion implements OnInit {
           // Primera carga: muestra los primeros 5 comentarios
           this.comentarios.set(res.comentarios);
         } else {
-          // Cargas siguientes: Concatena los nuevos comentarios abajo sin borrar los viejos
-          this.comentarios.update((anteriores) => [...anteriores, ...res.comentarios]);
+          // Cargas siguientes: deduplica por _id para no repetir si hubo actividad en el medio
+          this.comentarios.update((anteriores) => {
+            const idsExistentes = new Set(anteriores.map((c) => c._id));
+            const nuevosSinRepetir = res.comentarios.filter((c) => !idsExistentes.has(c._id));
+            return [...anteriores, ...nuevosSinRepetir];
+          });
         }
         this.totalComentarios.set(res.total);
         this.offsetComentarios.set(offset);
@@ -132,8 +143,8 @@ export class DetallePublicacion implements OnInit {
   onCargarMas(): void {
     const pub = this.publicacion();
     if (!pub) return;
-    // Suma 5 al desplazamiento actual para pedir los siguientes 5 a NestJS
-    const nuevoOffset = this.offsetComentarios() + this.limiteComentarios;
+    // Usa la cantidad exacta de comentarios actualmente cargados como offset
+    const nuevoOffset = this.comentarios().length;
     this.cargarComentarios(pub._id, nuevoOffset);
   }
 
