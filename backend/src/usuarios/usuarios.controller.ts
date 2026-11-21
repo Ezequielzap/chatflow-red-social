@@ -1,8 +1,9 @@
-import { Controller, Get, Post, Delete, Param, Body, UseGuards, HttpCode, HttpStatus, } from '@nestjs/common';
+import { Controller, Get, Post, Delete, Param, Body, UseGuards, HttpCode, HttpStatus, BadRequestException } from '@nestjs/common';
 import { UsuariosService } from './usuarios.service.js';
 import { CrearUsuarioAdminDto } from './dto/crear-usuario-admin.dto.js';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import { AdminGuard } from '../auth/guards/admin.guard.js';
+import { UsuarioActual } from '../auth/decorators/usuario-actual.decorator.js';
 
 @Controller('usuarios')
 @UseGuards(JwtAuthGuard, AdminGuard) // Todo el controlador queda protegido exclusivamente para Administradores
@@ -24,7 +25,13 @@ export class UsuariosController {
 
     // 3. BAJA LÓGICA (DELETE /usuarios/:id)
     @Delete(':id')
-    async deshabilitar(@Param('id') id: string) {
+    async deshabilitar(
+        @Param('id') id: string,
+        @UsuarioActual('sub') adminId: string,
+    ) {
+        if (id === adminId) {
+            throw new BadRequestException('No podés deshabilitar tu propia cuenta de administrador');
+        }
         return this.usuariosService.deshabilitar(id);
     }
 

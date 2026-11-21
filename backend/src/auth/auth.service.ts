@@ -136,6 +136,11 @@ export class AuthService {
 
             const usuario = await this.usuariosService.findOne(payload.sub);
 
+            // VALIDACIÓN SPRINT 4: Bloqueo inmediato si la cuenta fue deshabilitada por un admin
+            if (usuario.activo === false) {
+                throw new UnauthorizedException('Tu cuenta ha sido deshabilitada por un administrador');
+            }
+
             const usuarioObj = usuario.toObject();
 
             delete (usuarioObj as any).contrasena;
@@ -144,7 +149,10 @@ export class AuthService {
             return { usuario: usuarioObj };
 
             //Si el token expiró o la firma no coincide, verify() lanza un error automáticamente y salta al bloque catch
-        } catch {
+        } catch (error) {
+            if (error instanceof UnauthorizedException) {
+                throw error;
+            }
             throw new UnauthorizedException('Token inválido o expirado');
         }
     }
@@ -154,6 +162,12 @@ export class AuthService {
         try {
             //Verifica que el token actual todavía sea legítimo (verify)
             const payload = this.jwtService.verify(token);
+
+            // Validar que la cuenta siga activa antes de extenderle la sesión
+            const usuario = await this.usuariosService.findOne(payload.sub);
+            if (usuario.activo === false) {
+                throw new UnauthorizedException('Tu cuenta ha sido deshabilitada por un administrador');
+            }
 
             //i ya expiró totalmente, no permite renovarlo y exige iniciar sesión de nuevo.
             const nuevoPayload = {
@@ -169,7 +183,10 @@ export class AuthService {
             //Al generarse un token nuevo en ese instante, el reloj de 15 minutos vuelve a empezar de cero, permitiendo que el usuario continúe conectado sin interrupciones.
             return { token: nuevoToken };
 
-        } catch {
+        } catch (error) {
+            if (error instanceof UnauthorizedException) {
+                throw error;
+            }
             throw new UnauthorizedException('No se pudo refrescar el token');
         }
     }
