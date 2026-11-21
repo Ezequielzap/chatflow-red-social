@@ -1,0 +1,70 @@
+<main class="estadisticas-contenedor">
+    <header class="estadisticas-header">
+        <div>
+            <span class="badge-seccion">Métricas</span>
+            <h1 class="estadisticas-titulo">Panel de Estadísticas</h1>
+            <p class="estadisticas-subtitulo">Analizá la interacción, publicaciones y comentarios en la plataforma.</p>
+        </div>
+
+        <!-- Filtro de Lapso de Tiempo Requerido -->
+        <div class="filtro-fechas-box">
+            <div class="campo-fecha">
+                <label>Desde:</label>
+                <input type="date" [(ngModel)]="fechaDesde" />
+            </div>
+            <div class="campo-fecha">
+                <label>Hasta:</label>
+                <input type="date" [(ngModel)]="fechaHasta" />
+            </div>
+            <button type="button" class="btn-filtrar" (click)="aplicarFiltro()">
+                Aplicar Filtro
+            </button>
+        </div>
+    </header>
+
+    @if (cargando()) {
+    <div class="cargando-box">
+        <div class="spinner"></div>
+        <p>Procesando estadísticas...</p>
+    </div>
+    }
+
+    <!-- Grilla de Gráficos -->
+    <section class="graficos-grid" [class.oculto]="cargando()">
+        <!-- Gráfico 1: Barras -->
+        <article class="grafico-card">
+            <div class="card-header">
+                <span class="tipo-grafico-tag">Gráfico de Barras</span>
+                <h2>Publicaciones por Usuario</h2>
+                <p>Cantidad de posteos realizados por cada miembro en el período.</p>
+            </div>
+            <div class="canvas-wrapper">
+                <canvas #canvasPublicaciones></canvas>
+            </div>
+        </article>
+
+        <!-- Gráfico 2: Líneas -->
+        <article class="grafico-card">
+            <div class="card-header">
+                <span class="tipo-grafico-tag verde">Gráfico de Líneas</span>
+                <h2>Evolución de Comentarios</h2>
+                <p>Total de comentarios registrados a lo largo de las fechas.</p>
+            </div>
+            <div class="canvas-wrapper">
+                <canvas #canvasComentarios></canvas>
+            </div>
+        </article>
+
+        <!-- Gráfico 3: Torta / Dona -->
+        <article class="grafico-card card-full">
+            <div class="card-header">
+                <span class="tipo-grafico-tag violeta">Gráfico de Dona / Torta</span>
+                <h2>Comentarios por Publicación</h2>
+                <p>Distribución de interacción recibida en los posteos más comentados.</p>
+            </div>
+            <div class="canvas-wrapper canvas-dona">
+                <canvas #canvasPosts></canvas>
+            </div>
+        </article>
+    </section>
+</main>

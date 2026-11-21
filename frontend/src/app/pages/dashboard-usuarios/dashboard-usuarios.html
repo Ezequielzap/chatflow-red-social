@@ -1,0 +1,159 @@
+<main class="dashboard-contenedor">
+  <header class="dashboard-header">
+    <div>
+      <span class="badge-seccion">Administración</span>
+      <h1 class="dashboard-titulo">Gestión de Usuarios</h1>
+      <p class="dashboard-subtitulo">Supervisá cuentas, roles y controlá altas o bajas lógicas en la plataforma.</p>
+    </div>
+    <button *appSoloAdmin type="button" class="btn-nuevo-usuario" (click)="abrirModalCrear()">
+      + Nuevo Usuario
+    </button>
+  </header>
+
+  @if (cargando()) {
+    <div class="cargando-box">
+      <div class="spinner"></div>
+      <p>Cargando lista de usuarios...</p>
+    </div>
+  } @else {
+    <!-- Tabla de Usuarios -->
+    <div class="tabla-wrapper">
+      <table class="tabla-usuarios">
+        <thead>
+          <tr>
+            <th>Usuario</th>
+            <th>Correo</th>
+            <th>Fecha Nac.</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th class="col-accion">Acción</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of usuarios(); track u._id) {
+            <tr [class.fila-inactiva]="u.activo === false">
+              <td class="td-usuario">
+                <img [src]="u.fotoPerfil || 'https://cdn-icons-png.flaticon.com/512/847/847969.png'" [alt]="u.nombre" class="avatar-mini" appImgFallback />
+                <div>
+                  <strong class="usuario-nombre">{{ u.nombre }} {{ u.apellido }}</strong>
+                  <span class="usuario-tag">&#64;{{ u.nombreUsuario }}</span>
+                </div>
+              </td>
+              <td class="td-correo">{{ u.correo }}</td>
+              <td>{{ u.fechaNacimiento }}</td>
+              <td>
+                <span class="badge-rol" [class.badge-admin]="u.perfil === 'administrador'" [class.badge-user]="u.perfil === 'usuario'">
+                  {{ u.perfil | rolBadge }}
+                </span>
+              </td>
+              <td>
+                <span class="badge-estado" [class.activo]="u.activo !== false" [class.inactivo]="u.activo === false">
+                  {{ u.activo !== false ? 'Activo' : 'Inactivo' }}
+                </span>
+              </td>
+              <td class="col-accion">
+                @if (u._id === authService.usuarioActual()?._id) {
+                  <span class="texto-sesion-actual">Tu cuenta</span>
+                } @else {
+                  <button
+                    type="button"
+                    class="btn-estado"
+                    [class.btn-deshabilitar]="u.activo !== false"
+                    [class.btn-habilitar]="u.activo === false"
+                    (click)="onToggleEstado(u)"
+                  >
+                    {{ u.activo !== false ? 'Deshabilitar' : 'Habilitar' }}
+                  </button>
+                }
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="tabla-vacia">No hay usuarios registrados.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <!-- Modal para Crear Usuario con Radio Buttons -->
+  @if (modalCrearVisible()) {
+    <div class="modal-overlay">
+      <div class="modal-card-form">
+        <h2 class="modal-form-titulo">Crear Nuevo Usuario</h2>
+        <p class="modal-form-desc">Ingresá los datos del nuevo miembro y seleccioná su nivel de acceso.</p>
+
+        <form (ngSubmit)="onCrearUsuario()" class="formulario-admin">
+          <div class="form-grid">
+            <div class="campo">
+              <label>Nombre</label>
+              <input type="text" [(ngModel)]="nuevoNombre" name="nombre" placeholder="Nombre" required />
+            </div>
+            <div class="campo">
+              <label>Apellido</label>
+              <input type="text" [(ngModel)]="nuevoApellido" name="apellido" placeholder="Apellido" required />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="campo">
+              <label>Correo Electrónico</label>
+              <input type="email" [(ngModel)]="nuevoCorreo" name="correo" placeholder="correo@ejemplo.com" required />
+            </div>
+            <div class="campo">
+              <label>Nombre de Usuario</label>
+              <input type="text" [(ngModel)]="nuevoUsuario" name="usuario" placeholder="usuario123" required />
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="campo">
+              <label>Contraseña</label>
+              <input type="password" [(ngModel)]="nuevaContrasena" name="contrasena" placeholder="Mínimo 6 caracteres" required />
+            </div>
+            <div class="campo">
+              <label>Fecha de Nacimiento</label>
+              <input type="date" [(ngModel)]="nuevaFechaNacimiento" name="fechaNacimiento" required />
+            </div>
+          </div>
+
+          <div class="campo">
+            <label>Descripción / Bio (opcional)</label>
+            <input type="text" [(ngModel)]="nuevaDescripcion" name="descripcion" placeholder="Breve biografía..." />
+          </div>
+
+          <!-- REQUISITO OFICIAL: Dos radio buttons para elegir perfil -->
+          <div class="campo">
+            <label class="label-rol">Tipo de Perfil</label>
+            <div class="radio-grupo">
+              <label class="radio-opcion">
+                <input type="radio" name="perfil" value="usuario" [(ngModel)]="nuevoPerfil" />
+                <span>Usuario regular</span>
+              </label>
+              <label class="radio-opcion">
+                <input type="radio" name="perfil" value="administrador" [(ngModel)]="nuevoPerfil" />
+                <span>Administrador</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="modal-botones">
+            <button type="button" class="btn-cancelar" (click)="cerrarModalCrear()">Cancelar</button>
+            <button type="submit" class="btn-guardar" [disabled]="guardando()">
+              {{ guardando() ? 'Creando...' : 'Crear Usuario' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</main>
+
+<app-modal
+  [visible]="modalVisible()"
+  [titulo]="modalTitulo()"
+  [mensaje]="modalMensaje()"
+  [tipo]="modalTipo()"
+  (cerrar)="cerrarAviso()"
+/>

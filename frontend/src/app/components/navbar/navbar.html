@@ -10,28 +10,37 @@
     <li>
       <a routerLink="/mi-perfil" routerLinkActive="active">Mi Perfil</a>
     </li>
+    <!-- ENLACE SPRINT 4: Visible únicamente para administradores -->
+    @if (authService.usuarioActual()?.perfil === 'administrador') {
+    <li>
+      <a routerLink="/dashboard/usuarios" routerLinkActive="active">Usuarios</a>
+    </li>
+    <li>
+      <a routerLink="/dashboard/estadisticas" routerLinkActive="active">Estadísticas</a>
+    </li>
+    }
   </ul>
 
   <div class="navbar-user">
     @if (authService.usuarioActual(); as usuario) {
-      <div class="user-info">
-        <a routerLink="/mi-perfil" class="navbar-user-link" title="Ir a mi perfil">
-          @if (usuario.fotoPerfil) {
-            <img [src]="usuario.fotoPerfil" [alt]="usuario.nombre" class="user-avatar" />
-          } @else {
-            <div class="user-avatar-placeholder">
-              {{ usuario.nombre.charAt(0).toUpperCase() }}
-            </div>
-          }
-          <span class="user-name">&#64;{{ usuario.nombreUsuario }}</span>
-        </a>
-        <button type="button" class="btn-logout" (click)="authService.logout()">Cerrar Sesión</button>
-      </div>
+    <div class="user-info">
+      <a routerLink="/mi-perfil" class="navbar-user-link" title="Ir a mi perfil">
+        @if (usuario.fotoPerfil) {
+        <img [src]="usuario.fotoPerfil" [alt]="usuario.nombre" class="user-avatar" />
+        } @else {
+        <div class="user-avatar-placeholder">
+          {{ usuario.nombre.charAt(0).toUpperCase() }}
+        </div>
+        }
+        <span class="user-name">&#64;{{ usuario.nombreUsuario }}</span>
+      </a>
+      <button type="button" class="btn-logout" (click)="authService.logout()">Cerrar Sesión</button>
+    </div>
     } @else {
-      <div class="auth-buttons">
-        <a routerLink="/login" routerLinkActive="active" class="btn-nav">Ingresar</a>
-        <a routerLink="/registro" routerLinkActive="active" class="btn-nav btn-primary">Registrarse</a>
-      </div>
+    <div class="auth-buttons">
+      <a routerLink="/login" routerLinkActive="active" class="btn-nav">Ingresar</a>
+      <a routerLink="/registro" routerLinkActive="active" class="btn-nav btn-primary">Registrarse</a>
+    </div>
     }
   </div>
 </nav>

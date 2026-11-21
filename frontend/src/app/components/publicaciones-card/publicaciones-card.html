@@ -1,9 +1,9 @@
-<article class="card-publicacion">
+<article class="card-publicacion" appResaltar>
   <!-- Cabecera: Avatar, Nombre y Fecha -->
   <header class="card-header">
     <div class="autor-info">
       @if (publicacion().autor.fotoPerfil) {
-        <img [src]="publicacion().autor.fotoPerfil" [alt]="publicacion().autor.nombre" class="autor-avatar" />
+        <img [src]="publicacion().autor.fotoPerfil" [alt]="publicacion().autor.nombre" class="autor-avatar" appImgFallback />
       } @else {
         <div class="autor-avatar-placeholder">
           {{ publicacion().autor.nombre.charAt(0).toUpperCase() }}
@@ -14,7 +14,7 @@
           <span class="autor-nombre">{{ publicacion().autor.nombre }} {{ publicacion().autor.apellido }}</span>
           <span class="autor-username">&#64;{{ publicacion().autor.nombreUsuario }}</span>
         </div>
-        <time class="post-fecha">{{ publicacion().createdAt | date:'d/M/yyyy, HH:mm' }}</time>
+        <time class="post-fecha">{{ publicacion().createdAt | tiempoRelativo }}</time>
       </div>
     </div>
 
@@ -44,11 +44,11 @@
         {{ publicacion().titulo }}
       </a>
     </h3>
-    <p class="post-descripcion">{{ publicacion().descripcion }}</p>
+    <p class="post-descripcion">{{ publicacion().descripcion | recortarTexto:140 }}</p>
 
     @if (publicacion().imagen) {
       <div class="post-imagen-contenedor">
-        <img [src]="publicacion().imagen" [alt]="publicacion().titulo" class="post-imagen" loading="lazy" />
+        <img [src]="publicacion().imagen" [alt]="publicacion().titulo" class="post-imagen" loading="lazy" appImgFallback />
       </div>
     }
   </div>

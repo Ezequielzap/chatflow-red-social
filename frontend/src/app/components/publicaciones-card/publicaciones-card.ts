@@ -3,10 +3,19 @@ import { DatePipe } from '@angular/common';
 import { Publicacion } from '../../services/publicaciones';
 import { Usuario } from '../../services/auth';
 import { RouterLink } from '@angular/router';
+import { TiempoRelativoPipe } from '../../pipes/tiempo-relativo.pipe';
+import { RecortarTextoPipe } from '../../pipes/recortar-texto.pipe';
+import { ResaltarDirective } from '../../directives/resaltar.directive';
+import { ImgFallbackDirective } from '../../directives/img-fallback.directive';
 
 @Component({
     selector: 'app-publicaciones-card',
-    imports: [DatePipe,RouterLink],
+    imports: [       
+        RouterLink,
+        TiempoRelativoPipe,
+        RecortarTextoPipe,
+        ResaltarDirective,
+        ImgFallbackDirective],
     templateUrl: './publicaciones-card.html',
     styleUrl: './publicaciones-card.css',
 })

@@ -333,7 +333,7 @@ export class PublicacionesService {
     // 6. AGREGAR COMENTARIO (POST /publicaciones/:id/comentarios)
     // Guarda el comentario con usuario, fecha y modificado: false
     async agregarComentario(publicacionId: string, dto: CrearComentarioDto) {
-        
+
         //Verifica que la publicación exista y esté activa, 
         //y que el usuario que intenta comentar exista en la base de datos de usuarios.
         if (!mongoose.Types.ObjectId.isValid(publicacionId)) {
@@ -408,7 +408,7 @@ export class PublicacionesService {
         const off = Math.max(0, Number(offset) || 0);
 
         const comentariosPaginados = comentariosOrdenados.slice(off, off + lim);
-        
+
         //para que el front sepa si todavía quedan comentarios por cargar o si ya llegó al final.
         return {
             comentarios: comentariosPaginados,
@@ -421,7 +421,7 @@ export class PublicacionesService {
     // -------------------------------------------------------------------------------------
     // 8. EDITAR COMENTARIO (PUT /publicaciones/:id/comentarios/:comentarioId)
     // Solo el autor puede editar su comentario y se le agrega el atributo modificado: true
-    async editarComentario(publicacionId: string,comentarioId: string,dto: EditarComentarioDto,) {
+    async editarComentario(publicacionId: string, comentarioId: string, dto: EditarComentarioDto,) {
         if (!mongoose.Types.ObjectId.isValid(publicacionId)) {
             throw new BadRequestException('ID de publicación inválido');
         }
@@ -430,7 +430,7 @@ export class PublicacionesService {
         }
 
         const publicacion = await this.publicacionModel
-        //Busca la publicación activa y adentro de su array de comentarios localiza el comentario exacto con
+            //Busca la publicación activa y adentro de su array de comentarios localiza el comentario exacto con
             .findOne({ _id: publicacionId, activa: true })
             .populate('comentarios.usuario', 'nombre apellido nombreUsuario fotoPerfil');
 
@@ -468,4 +468,133 @@ export class PublicacionesService {
 
         return comentario;
     }
+
+    // =====================================================================================
+    // SPRINT 4: MÉTODOS DE ESTADÍSTICAS Y MÉTRICAS (Aggregation Pipelines con Fechas)
+    // =====================================================================================
+
+    // Helper privado para parsear fechas de inicio y fin
+    private parsearRangoFechas(desde?: string, hasta?: string) {
+        const fechaDesde = desde ? new Date(`${desde}T00:00:00.000Z`) : new Date(0);
+        const fechaHasta = hasta ? new Date(`${hasta}T23:59:59.999Z`) : new Date();
+        return { fechaDesde, fechaHasta };
+    }
+
+    // 1. Cantidad de publicaciones realizadas por cada usuario en un lapso de tiempo
+    async estadisticasPublicacionesPorUsuario(desde?: string, hasta?: string) {
+        const { fechaDesde, fechaHasta } = this.parsearRangoFechas(desde, hasta);
+
+        const pipeline = [
+            // Filtra publicaciones activas creadas dentro del rango de fechas
+            {
+                $match: {
+                    activa: true,
+                    createdAt: { $gte: fechaDesde, $lte: fechaHasta },
+                },
+            },
+            // Agrupa por autor y cuenta el total
+            {
+                $group: {
+                    _id: '$autor',
+                    totalPublicaciones: { $sum: 1 },
+                },
+            },
+            // Une con la colección usuarios para obtener el nombre y @usuario
+            {
+                $lookup: {
+                    from: 'usuarios',
+                    localField: '_id',
+                    foreignField: '_id',
+                    as: 'autor',
+                },
+            },
+            { $unwind: '$autor' },
+            {
+                $project: {
+                    _id: 1,
+                    usuarioId: '$_id',
+                    nombreUsuario: '$autor.nombreUsuario',
+                    nombreCompleto: { $concat: ['$autor.nombre', ' ', '$autor.apellido'] },
+                    total: '$totalPublicaciones',
+                },
+            },
+            // Ordena de mayor a menor cantidad
+            { $sort: { total: -1 } },
+        ];
+
+        return this.publicacionModel.aggregate(pipeline as any).exec();
+    }
+
+    // 2. Cantidad de comentarios realizados a lo largo del tiempo (agrupados por fecha para gráfico de líneas)
+    async estadisticasComentariosTotales(desde?: string, hasta?: string) {
+        const { fechaDesde, fechaHasta } = this.parsearRangoFechas(desde, hasta);
+
+        const pipeline = [
+            { $match: { activa: true } },
+            // Desanida el arreglo de comentarios embebidos
+            { $unwind: '$comentarios' },
+            // Filtra los comentarios por su fecha exacta
+            {
+                $match: {
+                    'comentarios.fecha': { $gte: fechaDesde, $lte: fechaHasta },
+                },
+            },
+            // Agrupa por día en formato YYYY-MM-DD
+            {
+                $group: {
+                    _id: {
+                        $dateToString: { format: '%Y-%m-%d', date: '$comentarios.fecha' },
+                    },
+                    total: { $sum: 1 },
+                },
+            },
+            // Ordena cronológicamente
+            { $sort: { _id: 1 } },
+            {
+                $project: {
+                    _id: 0,
+                    fecha: '$_id',
+                    total: 1,
+                },
+            },
+        ];
+
+        return this.publicacionModel.aggregate(pipeline as any).exec();
+    }
+
+    // 3. Cantidad de comentarios en cada publicación en un lapso de tiempo (para gráfico de torta/dona)
+    async estadisticasComentariosPorPublicacion(desde?: string, hasta?: string) {
+        const { fechaDesde, fechaHasta } = this.parsearRangoFechas(desde, hasta);
+
+        const pipeline = [
+            { $match: { activa: true } },
+            { $unwind: '$comentarios' },
+            {
+                $match: {
+                    'comentarios.fecha': { $gte: fechaDesde, $lte: fechaHasta },
+                },
+            },
+            // Agrupa por publicación y acumula los comentarios recibidos
+            {
+                $group: {
+                    _id: '$_id',
+                    titulo: { $first: '$titulo' },
+                    total: { $sum: 1 },
+                },
+            },
+            { $sort: { total: -1 } },
+            { $limit: 8 }, // Tomamos las 8 más comentadas para que el gráfico sea legible
+            {
+                $project: {
+                    _id: 1,
+                    publicacionId: '$_id',
+                    titulo: 1,
+                    total: 1,
+                },
+            },
+        ];
+
+        return this.publicacionModel.aggregate(pipeline as any).exec();
+    }
+
 }

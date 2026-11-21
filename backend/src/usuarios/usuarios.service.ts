@@ -1,7 +1,9 @@
-import { Injectable,NotFoundException  } from '@nestjs/common';
+import { Injectable, NotFoundException, BadRequestException, ConflictException } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
-import { Model } from 'mongoose';
+import mongoose, { Model } from 'mongoose';
+import bcrypt from 'bcryptjs';
 import { Usuario, UsuarioDocument } from './schemas/usuario.schema.js';
+import { CrearUsuarioAdminDto } from './dto/crear-usuario-admin.dto.js';
 
 @Injectable()
 export class UsuariosService {
@@ -39,5 +41,81 @@ export class UsuariosService {
         //Traeme el usuario cuyo correo sea igual al identificador O cuyo nombreUsuario sea igual al identificador
         return this.model.findOne({ $or: [{ correo: identificador }, { nombreUsuario: identificador }] }).exec()
     }
+
+    //METODOS PARA EL SPRINT 4
+
+    // 1. Listar todos los usuarios para el panel (sin devolver contraseñas)
+    async findAll() {
+        return this.model
+            .find()
+            .select('-contrasena')
+            .sort({ createdAt: -1 })
+            .exec();
+    }
+
+    // 2. Crear usuario desde el panel asignándole rol
+    async crearDesdeAdmin(dto: CrearUsuarioAdminDto) {
+
+        // Valida que el correo no esté duplicado
+        const existeCorreo = await this.findByEmail(dto.correo);
+
+        if (existeCorreo) {
+            throw new ConflictException('El correo electrónico ya está registrado');
+        }
+
+        // Valida que el nombre de usuario no esté tomado
+        const existeUsuario = await this.findByUsername(dto.nombreUsuario);
+
+        if (existeUsuario) {
+            throw new ConflictException('El nombre de usuario ya está en uso');
+        }
+
+        // Hashea la contraseña con bcrypt
+        const salt = await bcrypt.genSalt(10);
+        const contrasenaHasheada = await bcrypt.hash(dto.contrasena, salt);
+        const nuevoUsuario = new this.model({
+            ...dto,
+            contrasena: contrasenaHasheada,
+            activo: true,
+        });
+
+        const guardado = await nuevoUsuario.save();
+        const obj = guardado.toObject();
+        delete (obj as any).contrasena;
+        return obj;
+    }
+
+    // 3. Baja lógica: deshabilitar usuario
+    async deshabilitar(id: string) {
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            throw new BadRequestException('ID de usuario inválido');
+        }
+
+        const usuario = await this.model
+            .findByIdAndUpdate(id, { activo: false }, { returnDocument: 'after' })
+            .select('-contrasena')
+            .exec();
+
+        if (!usuario) throw new NotFoundException('Usuario no encontrado');
+        return usuario;
+    }
+
+    // 4. Alta lógica: rehabilitar usuario
+    async habilitar(id: string) {
+
+        if (!mongoose.Types.ObjectId.isValid(id)) {
+            throw new BadRequestException('ID de usuario inválido');
+        }
+
+        const usuario = await this.model
+            .findByIdAndUpdate(id, { activo: true }, { returnDocument: 'after' })
+            .select('-contrasena')
+            .exec();
+
+        if (!usuario) throw new NotFoundException('Usuario no encontrado');
+        return usuario;
+    }
+
 
 }

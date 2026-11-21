@@ -33,6 +33,10 @@ export class Usuario {
     @Prop({ enum: ['usuario', 'administrador'], default: 'usuario' })
     perfil!: 'usuario' | 'administrador';
 
+    // Campo de baja/alta lógica para el Sprint 4 (por defecto nace activo)
+    @Prop({ default: true })
+    activo!: boolean;
+
 }
 export type UsuarioDocument = HydratedDocument<Usuario>;
 export const UsuarioSchema = SchemaFactory.createForClass(Usuario);

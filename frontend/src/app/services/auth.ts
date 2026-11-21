@@ -18,6 +18,7 @@ export interface Usuario {
     descripcion?: string;
     fotoPerfil?: string;
     perfil: 'usuario' | 'administrador';
+    activo?: boolean; // <-- Agregado para el Sprint 4
     createdAt?: string;
 }
 

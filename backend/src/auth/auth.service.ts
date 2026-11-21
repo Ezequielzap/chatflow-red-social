@@ -50,7 +50,7 @@ export class AuthService {
         //evita q la contraseña duplicada se guarde en la BD
 
         const { repetirContrasena, ...datosParaGuardar } = dto;
-        
+
         const nuevoUsuario = await this.usuariosService.create({
             ...datosParaGuardar,
             fotoPerfil: fotoUrl,
@@ -96,6 +96,13 @@ export class AuthService {
             throw new UnauthorizedException('Credenciales invalidas');
         }
 
+        // VALIDACIÓN SPRINT 4: Bloqueo si la cuenta fue deshabilitada por un administrador
+        // Se evalúa explícitamente usuario.activo === false para compatibilidad con usuarios existentes
+        // Bloqueo si la cuenta fue deshabilitada por un administrador
+        if (usuario.activo === false) {
+            throw new UnauthorizedException('Tu cuenta ha sido deshabilitada por un administrador');
+        }
+        
         //3-devolver los datos del usuario sin la contraseña y con el token firmado
         const usuarioObj = usuario.toObject();
         delete (usuarioObj as any).contrasena;
@@ -155,13 +162,13 @@ export class AuthService {
                 nombreUsuario: payload.nombreUsuario,
                 perfil: payload.perfil,
             };
-            
+
             //Si aún es válido, toma los datos del usuario y genera un nuevo token con sign()
             const nuevoToken = this.jwtService.sign(nuevoPayload);
-            
+
             //Al generarse un token nuevo en ese instante, el reloj de 15 minutos vuelve a empezar de cero, permitiendo que el usuario continúe conectado sin interrupciones.
             return { token: nuevoToken };
-        
+
         } catch {
             throw new UnauthorizedException('No se pudo refrescar el token');
         }

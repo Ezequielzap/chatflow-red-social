@@ -7,6 +7,7 @@ import { Publicacion, PublicacionSchema } from './schemas/publicacion.schema.js'
 import { CloudinaryModule } from '../cloudinary/cloudinary.module.js';
 import { Usuario, UsuarioSchema } from '../usuarios/schemas/usuario.schema.js';
 import { AuthModule } from '../auth/auth.module.js';
+import { EstadisticasController } from './estadisticas.controller.js';
 
 @Module({
   imports: [
@@ -17,7 +18,7 @@ import { AuthModule } from '../auth/auth.module.js';
     CloudinaryModule,
     AuthModule
   ],
-  controllers: [PublicacionesController, ComentariosController],
+  controllers: [PublicacionesController, ComentariosController,EstadisticasController],
   providers: [PublicacionesService],
   //  //hace públicos los servicios y modelos de este módulo para que otros módulos de la aplicación puedan inyectarlos y utilizarlos.
   exports: [PublicacionesService],

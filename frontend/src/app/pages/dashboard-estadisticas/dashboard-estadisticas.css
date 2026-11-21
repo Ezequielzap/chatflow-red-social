@@ -1,0 +1,198 @@
+.estadisticas-contenedor {
+    max-width: 1100px;
+    margin: 2rem auto;
+    padding: 0 1.5rem;
+}
+
+.estadisticas-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid #334155;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+}
+
+.badge-seccion {
+    display: inline-block;
+    background: rgba(16, 185, 129, 0.15);
+    color: #34d399;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.25rem 0.6rem;
+    border-radius: 9999px;
+    margin-bottom: 0.5rem;
+}
+
+.estadisticas-titulo {
+    font-size: 2rem;
+    font-weight: 800;
+    color: #f8fafc;
+    margin: 0;
+}
+
+.estadisticas-subtitulo {
+    color: #94a3b8;
+    font-size: 0.95rem;
+    margin: 0.25rem 0 0 0;
+}
+
+/* Filtro de Fechas */
+.filtro-fechas-box {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.85rem;
+    background: #1e293b;
+    padding: 0.75rem 1rem;
+    border-radius: 10px;
+    border: 1px solid #334155;
+}
+
+.campo-fecha {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.campo-fecha label {
+    color: #94a3b8;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.campo-fecha input[type="date"] {
+    background: #0f172a;
+    border: 1px solid #334155;
+    color: #f8fafc;
+    padding: 0.45rem 0.65rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+}
+
+.campo-fecha input[type="date"]:focus {
+    outline: none;
+    border-color: #3b82f6;
+}
+
+.btn-filtrar {
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    padding: 0.55rem 1.1rem;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-filtrar:hover {
+    background: #1d4ed8;
+}
+
+/* Grilla de Gráficos */
+.graficos-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+}
+
+.graficos-grid.oculto {
+    display: none;
+}
+
+.grafico-card {
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
+}
+
+.card-full {
+    grid-column: 1 / -1;
+}
+
+.card-header {
+    margin-bottom: 1.25rem;
+}
+
+.card-header h2 {
+    color: #f8fafc;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin: 0.35rem 0 0.2rem 0;
+}
+
+.card-header p {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    margin: 0;
+}
+
+.tipo-grafico-tag {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    display: inline-block;
+    background: rgba(59, 130, 246, 0.15);
+    color: #60a5fa;
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.tipo-grafico-tag.verde {
+    background: rgba(16, 185, 129, 0.15);
+    color: #4ade80;
+    border-color: rgba(16, 185, 129, 0.3);
+}
+
+.tipo-grafico-tag.violeta {
+    background: rgba(168, 85, 247, 0.15);
+    color: #c084fc;
+    border-color: rgba(168, 85, 247, 0.3);
+}
+
+.canvas-wrapper {
+    position: relative;
+    height: 280px;
+    width: 100%;
+}
+
+.canvas-dona {
+    height: 320px;
+}
+
+.cargando-box {
+    text-align: center;
+    padding: 4rem 0;
+    color: #94a3b8;
+}
+
+.spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #334155;
+    border-top-color: #3b82f6;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 1rem;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@media (max-width: 850px) {
+    .graficos-grid {
+        grid-template-columns: 1fr;
+    }
+}
