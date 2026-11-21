@@ -165,9 +165,66 @@ En modo desarrollo, el frontend se comunica de forma transparente con el backend
 
 ---
 
+## Sprint #4 — Alcance Implementado (Final)
+
+### Frontend
+1. **Administrador en Publicaciones:**
+   - Si el usuario en sesión posee rol de administrador, se visualiza el botón de baja en todas las publicaciones del muro (no solo en las propias).
+   - Ejecución de baja lógica confirmada: la publicación y sus comentarios asociados dejan de estar disponibles de inmediato en la aplicación.
+2. **Dashboard de Gestión de Usuarios (`/dashboard/usuarios`):**
+   - Acceso restringido exclusivamente a administradores mediante `authGuard` y `adminGuard`.
+   - Tabla responsiva con listado general de usuarios, avatares, correos, insignias de rol y estado.
+   - Formulario modal para dar de alta nuevos usuarios con selector obligatorio mediante **dos radio buttons** para definir el rol (`usuario` o `administrador`).
+   - Acciones de baja lógica y alta lógica por usuario con protección contra autodeshabilitación del administrador en sesión.
+   - Intercepción de cuentas deshabilitadas con notificación clara al intentar iniciar sesión.
+3. **Dashboard de Métricas y Estadísticas (`/dashboard/estadisticas`):**
+   - Panel visual con 3 gráficos interactivos implementados con **Chart.js**:
+     - *Publicaciones por usuario en lapso de tiempo:* Gráfico de Barras.
+     - *Comentarios a lo largo del tiempo:* Gráfico de Líneas temporales.
+     - *Comentarios en cada publicación:* Gráfico de Dona.
+   - Selector reactivo con filtro por rango de fechas (desde / hasta) con recarga automática y destrucción de instancias de `Chart` para evitar fugas de memoria.
+4. **Extensiones Propias de Angular:**
+   - **3 Pipes Propias:**
+     - `tiempoRelativo` (`TiempoRelativoPipe`): cálculo y formateo de tiempo transcurrido en lenguaje natural.
+     - `recortarTexto` (`RecortarTextoPipe`): truncado seguro de textos extensos a 140 caracteres con sufijo elíptico.
+     - `rolBadge` (`RolBadgePipe`): normalización y formateo formal de perfiles de usuario.
+   - **3 Directivas Propias:**
+     - `appResaltar` (`ResaltarDirective`): directiva de atributo con `Renderer2` y `@HostListener` para efectos hover y elevación.
+     - `appImgFallback` (`ImgFallbackDirective`): directiva de atributo que escucha el evento nativo `error` en etiquetas `<img>` y sustituye imágenes rotas por un avatar seguro.
+     - `*appSoloAdmin` (`SoloAdminDirective`): directiva estructural que manipula `TemplateRef` y `ViewContainerRef` para insertar o destruir elementos del DOM según el rol del usuario.
+5. **Progressive Web App (PWA):**
+   - Soporte PWA con `@angular/service-worker` y registro en `app.config.ts` (`!isDevMode()`).
+   - Archivo `manifest.webmanifest` con colores institucionales (`#0f172a`), modo `standalone` e íconos de resolución múltiple.
+   - Archivo `ngsw-config.json` con grupos de recursos `prefetch` (App Shell) y `lazy` (assets multimedia).
+   - Instalabilidad verificada en escritorio y dispositivos móviles con soporte para ejecución offline.
+
+### Backend
+1. **Módulo de Usuarios (`usuarios.controller.ts` & `usuarios.service.ts`):**
+   - Controlador protegido íntegramente con `@UseGuards(JwtAuthGuard, AdminGuard)`.
+   - Endpoint `GET /usuarios`: listado completo de cuentas registradas.
+   - Endpoint `POST /usuarios`: alta administrativa con validación mediante `CrearUsuarioAdminDto` y asignación de rol.
+   - Endpoint `DELETE /usuarios/:id`: baja lógica (`activo: false`) con verificación en servidor que prohíbe al admin deshabilitarse a sí mismo (HTTP 400 Bad Request).
+   - Endpoint `POST /usuarios/:id/habilitar`: alta lógica (`activo: true`).
+2. **Bloqueo y Seguridad de Cuentas Deshabilitadas (`auth.service.ts`):**
+   - Bloqueo en `login` con excepción `UnauthorizedException('Tu cuenta ha sido deshabilitada por un administrador')`.
+   - Validación inmediata en `autorizar` y `refrescar` para revocar el acceso a usuarios deshabilitados con sesión abierta.
+3. **Módulo de Estadísticas (`estadisticas.controller.ts` & `publicaciones.service.ts`):**
+   - Endpoints analíticos protegidos con `JwtAuthGuard` y `AdminGuard`:
+     - `GET /estadisticas/publicaciones-por-usuario`
+     - `GET /estadisticas/comentarios-totales`
+     - `GET /estadisticas/comentarios-por-publicacion`
+   - Implementación de **Pipelines de Agregación en MongoDB** con `$match`, `$group`, `$lookup`, `$unwind`, `$dateToString`, `$project`, `$sort` y `$limit`.
+4. **Seguridad y Trazabilidad por Token JWT (Corrección Sprint 3):**
+   - Extracción de autor mediante `@UsuarioActual('sub')` y `JwtAuthGuard` en publicaciones y comentarios, garantizando integridad contra suplantación de identidad.
+   - Cálculo de expiración del token respaldado por el claim criptográfico `exp`.
+
+---
+
 ## Gestión de Ramas y Metodología Git
 
-- **Rama de Trabajo Actual:** `rama-sprint-3` (contiene todo el código del Sprint 3 listo para evaluación).
+- **Rama de Trabajo Actual:** `rama-sprint-4` (contiene todo el código del Sprint 4 listo para evaluación).
+- **Pull Request Sprint 4:** Pull Request #4 (`rama-sprint-4` hacia `main`).
+- **Rama Sprint 3:** `rama-sprint-3` (Pull Request #3).
 - **Rama Sprint 2:** `rama-sprint-2` (Pull Request #2).
 - **Rama Sprint 1:** `rama-sprint-1` (Pull Request #1).
 - **Rama Principal:** `main` (se integrará mediante Pull Request al finalizar la cursada).
