@@ -1,230 +1,139 @@
-# ChatFlow — Red Social (Trabajo Práctico #2)
+# ChatFlow — Red Social Full-Stack
 
-**Cátedra:** Programación IV — Tecnicatura Universitaria en Programación  
-**Institución:** Universidad Tecnológica Nacional — Facultad Regional Avellaneda (UTN-FRA)  
-**Docentes:** Lic. Ricardo Gastón Plazas | Manuel Quintana  
-**Alumno:** Hernan Ezequiel Zapata  
-**Ciclo Lectivo:** 2026 — 2° Cuatrimestre  
+Aplicación web progresiva (**PWA**) de red social desarrollada de punta a punta con **Angular**, **NestJS** y **MongoDB Atlas**. Incluye autenticación stateless con JWT y refresco de sesión, muro de publicaciones con carga de imágenes en la nube, comentarios paginados editables, panel de administración de usuarios y dashboard de métricas con gráficos interactivos respaldados por **Aggregation Pipelines**.
 
----
-
-## Enlaces de Despliegue (Hosting)
-
-- **Backend (Render):** [https://chatflow-backend-v50h.onrender.com/](https://chatflow-backend-v50h.onrender.com/) *(Activo, conectado a MongoDB Atlas)*
-- **Frontend (Vercel):** [https://hernan-zapata-tp-2-prog-4-2026-c2.vercel.app/](https://hernan-zapata-tp-2-prog-4-2026-c2.vercel.app/) *(Activo, aplicación cliente)*
-
----
-
-## Tecnologías Utilizadas
-
-### Frontend
-- **Framework:** Angular (Standalone Components, Signals reactivos, Control Flow `@if` / `@for`).
-- **Formularios y Validaciones:** Template-driven Forms con `[(ngModel)]` y validaciones directas.
-- **Navegación:** Angular Router con redirección automática y barra de navegación contextual.
-- **Alertas y Diálogos:** Componente Modal propio reutilizable en HTML/CSS, eliminando al 100% el uso de `alert()`.
-- **Identidad Visual:** Favicon propio de ChatFlow integrado en `index.html` y diseño oscuro uniforme.
-
-### Backend
-- **Framework:** NestJS (Node.js con TypeScript, arquitectura modular basada en decoradores e inyección de dependencias).
-- **Base de Datos:** MongoDB Atlas a través de Mongoose ODM (`@nestjs/mongoose`).
-- **Seguridad:** Encriptación de contraseñas con `bcryptjs` utilizando un factor de costo (`salt`) de 10 rondas.
-- **Validación de Datos:** Data Transfer Objects (DTOs) con `class-validator` y `class-transformer` mediante `ValidationPipe` global.
-- **CORS y Cargas:** CORS habilitado y parser de Express configurado a 10MB para soportar avatares en Base64.
-- **Gestión de Archivos en la Nube:** Integración con Cloudinary (`cloudinary`) y procesamiento de subidas en memoria con Multer (`multer`).
+<p>
+  <img src="https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" />
+  <img src="https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/NestJS-E0234E?style=for-the-badge&logo=nestjs&logoColor=white" alt="NestJS" />
+  <img src="https://img.shields.io/badge/MongoDB-47A248?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
+  <img src="https://img.shields.io/badge/JWT-000000?style=for-the-badge&logo=jsonwebtokens&logoColor=white" alt="JWT" />
+  <img src="https://img.shields.io/badge/Chart.js-FF6384?style=for-the-badge&logo=chartdotjs&logoColor=white" alt="Chart.js" />
+  <img src="https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white" alt="Cloudinary" />
+  <img src="https://img.shields.io/badge/PWA-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white" alt="PWA" />
+</p>
 
 ---
 
-## Cómo Ejecutar el Proyecto en Local
+## Despliegue en Producción
 
-Para probar el proyecto en un entorno local, se deben iniciar dos terminales en simultáneo:
+- **Aplicación Web (Vercel):** [https://hernan-zapata-tp-2-prog-4-2026-c2.vercel.app/](https://hernan-zapata-tp-2-prog-4-2026-c2.vercel.app/)
+- **API REST (Render):** [https://chatflow-backend-v50h.onrender.com/](https://chatflow-backend-v50h.onrender.com/)
 
-### Terminal 1: Servidor Backend (NestJS)
+> Nota: El backend está alojado en el plan gratuito de Render, por lo que la primera petición tras un período de inactividad puede demorar unos segundos mientras el servicio reactiva su instancia.
+
+---
+
+## Funcionalidades Principales
+
+### Autenticación, Seguridad y Control de Sesión
+- Registro e inicio de sesión indistinto por correo electrónico o nombre de usuario, con contraseñas encriptadas mediante `bcryptjs` (salt de 10 rondas).
+- Autenticación stateless mediante **JSON Web Tokens (JWT)** con expiración de 15 minutos, validados en servidor con `JwtAuthGuard`, `AdminGuard` y decorador personalizado `@UsuarioActual`.
+- Interceptor HTTP en Angular (`authInterceptor`) que inyecta automáticamente el encabezado `Authorization: Bearer <token>` en cada petición saliente.
+- Pantalla inicial de verificación de sesión (*Splash Screen*) y temporizador automático con modal de cuenta regresiva a los 10 minutos para extender el token (`/auth/refrescar`) o cerrar sesión limpiamente evitando fugas de memoria.
+- Bloqueo inmediato de acceso para cuentas deshabilitadas por un administrador.
+
+### Muro de Publicaciones y Multimedia
+- Creación de publicaciones con subida de imágenes multipart (Multer en memoria + streams hacia **Cloudinary**) y patrón **rollback**: si falla el guardado en MongoDB, el archivo remoto se elimina automáticamente para no dejar huérfanos.
+- Ordenamiento por fecha (más recientes) o popularidad (Aggregation Pipeline con `$size` sobre `likes`) y paginación dinámica con `limit` y `offset`.
+- Sistema atómico de "Me gusta" en MongoDB usando `$addToSet` y `$pull` para evitar duplicados.
+- Baja lógica (`activa: false`) disponible para el autor o para cualquier administrador, con limpieza de imagen en la nube.
+
+### Detalle de Publicación y Comentarios
+- Subdocumentos embebidos en MongoDB (`ComentarioSchema`) poblados con datos públicos del autor.
+- Paginación acumulativa ("Cargar más") utilizando Angular Signals (`.update()`) sin perder los elementos ya visibles.
+- Edición en línea restringida estrictamente al autor del comentario (validada en servidor con HTTP `403 Forbidden`), marcando visualmente los mensajes editados.
+
+### Panel de Administración y Analítica (`/dashboard`)
+- **Gestión de Usuarios (`/dashboard/usuarios`):** Listado general, alta administrativa con selección de rol (`usuario` / `administrador`), alta/baja lógica y prevención de autodeshabilitación en cliente y servidor.
+- **Métricas y Estadísticas (`/dashboard/estadisticas`):** Tres gráficos interactivos con **Chart.js** (barras, líneas y dona) filtrables por rango de fechas y calculados directamente en MongoDB mediante **Aggregation Pipelines** (`$match`, `$unwind`, `$group`, `$lookup`, `$dateToString`, `$project`, `$sort`, `$limit`).
+
+### Extensiones de Angular y PWA
+- **Pipes personalizados:** `tiempoRelativo`, `recortarTexto` y `rolBadge`.
+- **Directivas personalizadas:** `appResaltar` (atributo con `Renderer2` y `@HostListener`), `appImgFallback` (reemplazo automático ante imágenes rotas) y `*appSoloAdmin` (estructural con `TemplateRef` y `ViewContainerRef`).
+- **Progressive Web App (PWA):** Configurada con `@angular/service-worker`, `manifest.webmanifest` en modo `standalone` y estrategias de caché (`prefetch` / `lazy`) en `ngsw-config.json`.
+
+---
+
+## Arquitectura del Proyecto
+
+```text
+chatflow-red-social/
+├── backend/                  # API REST modular con NestJS + TypeScript
+│   ├── src/
+│   │   ├── auth/             # JWT, Guards (JwtAuthGuard, AdminGuard), @UsuarioActual, DTOs
+│   │   ├── usuarios/         # Esquema Usuario, CRUD y alta/baja lógica administrativa
+│   │   ├── publicaciones/    # Publicaciones, Comentarios embebidos y Estadísticas (aggregate)
+│   │   └── cloudinary/       # Servicio de subida por streams y limpieza remota
+│   └── .env.example          # Plantilla de variables de entorno
+└── frontend/                 # SPA / PWA en Angular (Standalone Components + Signals)
+    ├── src/app/
+    │   ├── components/       # Navbar, Modal reutilizable, Tarjetas de publicación
+    │   ├── directives/       # appResaltar, appImgFallback, *appSoloAdmin
+    │   ├── guards/           # authGuard, adminGuard
+    │   ├── interceptors/     # authInterceptor (Bearer token)
+    │   ├── pages/            # Cargando, Login, Registro, Publicaciones, Detalle, Perfil, Dashboards
+    │   ├── pipes/            # tiempoRelativo, recortarTexto, rolBadge
+    │   └── services/         # AuthService, PublicacionesService, UsuariosService, EstadisticasService
+    └── ngsw-config.json      # Configuración del Service Worker PWA
+```
+
+---
+
+## Endpoints Principales de la API
+
+| Módulo | Método | Ruta | Protección | Descripción |
+| :--- | :---: | :--- | :---: | :--- |
+| **Auth** | `POST` | `/auth/registro` | Pública | Registro de usuario y emisión de JWT |
+| **Auth** | `POST` | `/auth/login` | Pública | Inicio de sesión por email o usuario |
+| **Auth** | `POST` | `/auth/autorizar` | Pública | Valida vigencia de token y cuenta activa |
+| **Auth** | `POST` | `/auth/refrescar` | Pública | Renueva el JWT por 15 minutos adicionales |
+| **Publicaciones** | `GET` | `/publicaciones` | Pública | Listado paginado con orden por fecha o likes |
+| **Publicaciones** | `POST` | `/publicaciones` | JWT | Crea publicación con imagen opcional en Cloudinary |
+| **Publicaciones** | `DELETE` | `/publicaciones/:id` | JWT | Baja lógica (autor o administrador) |
+| **Likes** | `POST` / `DELETE` | `/publicaciones/:id/like` | JWT | Toggle atómico de "Me gusta" |
+| **Comentarios** | `GET` / `POST` | `/publicaciones/:id/comentarios` | Pública / JWT | Listado paginado y alta de comentarios |
+| **Comentarios** | `PUT` | `/publicaciones/:id/comentarios/:cid` | JWT | Edición restringida al autor (`modificado: true`) |
+| **Usuarios** | `GET` / `POST` | `/usuarios` | JWT + Admin | Listado y alta administrativa de usuarios |
+| **Usuarios** | `DELETE` / `POST` | `/usuarios/:id` · `.../habilitar` | JWT + Admin | Baja y alta lógica de cuentas |
+| **Estadísticas** | `GET` | `/estadisticas/publicaciones-por-usuario` | JWT + Admin | Pipeline de publicaciones por autor |
+| **Estadísticas** | `GET` | `/estadisticas/comentarios-totales` | JWT + Admin | Pipeline de comentarios agrupados por fecha |
+| **Estadísticas** | `GET` | `/estadisticas/comentarios-por-publicacion` | JWT + Admin | Pipeline de publicaciones más comentadas |
+
+---
+
+## Ejecución en Entorno Local
+
+### 1. Clonar el repositorio
+```bash
+git clone https://github.com/Ezequielzap/chatflow-red-social.git
+cd chatflow-red-social
+```
+
+### 2. Configurar y levantar el Backend (NestJS)
 ```bash
 cd backend
+npm install
+```
+Creá un archivo `.env` tomando como base `.env.example` con tus credenciales de MongoDB Atlas, `JWT_SECRET` y Cloudinary:
+```bash
+cp .env.example .env
 npm run start:dev
 ```
-El servidor quedará escuchando en `http://localhost:3000` y conectado automáticamente a MongoDB Atlas.
+El servidor quedará escuchando en `http://localhost:3000`.
 
-### Terminal 2: Cliente Frontend (Angular)
+### 3. Levantar el Frontend (Angular)
+En una segunda terminal:
 ```bash
 cd frontend
+npm install
 npm start
 ```
-La aplicación cliente compilará y quedará disponible en `http://localhost:4200`.  
-En modo desarrollo, el frontend se comunica de forma transparente con el backend local en el puerto 3000.
+La aplicación estará disponible en `http://localhost:4200`.
 
 ---
 
-## Sprint #1 — Alcance Implementado
+## Autor
 
-### Frontend
-1. **Pantalla de Registro (`/registro`):**
-   - Formulario completo con los 8 campos requeridos: Nombre, Apellido, Correo electrónico, Nombre de usuario, Contraseña, Repetir contraseña, Fecha de nacimiento y Descripción breve (opcional).
-   - Selector de Tipo de Perfil con valor por defecto **Usuario** y opción de seleccionar **Administrador**.
-   - Campo de tipo archivo (`input[type="file"]`) para subir la foto de perfil con lectura en tiempo real vía `FileReader` y previsualización circular.
-   - Validaciones de campos obligatorios, formato de correo, contraseña segura (mínimo 8 caracteres, 1 mayúscula y 1 número) y coincidencia de claves.
-2. **Pantalla de Inicio de Sesión (`/login`):**
-   - Formulario con validación de ingreso indistinto por correo electrónico o por nombre de usuario.
-   - Validación de contraseña (mínimo 8 caracteres, 1 mayúscula y 1 número).
-   - Manejo de sesión persistente en `localStorage` mediante Signals en `AuthService`.
-3. **Pantalla de Publicaciones (`/publicaciones`):**
-   - Pantalla creada y navegable (contenido funcional previsto para el Sprint #2).
-4. **Pantalla de Mi Perfil (`/mi-perfil`):**
-   - Pantalla creada y navegable (contenido funcional previsto para el Sprint #2).
-5. **Barra de Navegación (`Navbar`):**
-   - Barra superior fija con logotipo de ChatFlow, enlaces a las pantallas, nombre de usuario conectado y botón de **Cerrar Sesión**.
-6. **Componente Modal:**
-   - Sistema de modales propios para retroalimentación de errores y confirmaciones sin invocar funciones bloqueantes nativas del navegador.
-
-### Backend
-1. **Módulo de Usuarios (`usuarios.module.ts`):**
-   - Esquema de usuario en MongoDB (`usuario.schema.ts`) con marcas temporales (`timestamps`), unicidad estricta para `correo` y `nombreUsuario`, y atributos de perfil y foto.
-   - Métodos en `UsuariosService` para búsqueda por identificador (`$or` por correo o nombre de usuario) y creación de documentos.
-2. **Módulo de Autenticación (`auth.module.ts`):**
-   - Endpoint `POST /auth/registro` (retorna HTTP `201 Created` o `409 Conflict` ante duplicados).
-   - Endpoint `POST /auth/login` (retorna HTTP `200 OK` o `401 Unauthorized` ante credenciales inválidas).
-   - Retorno sanitizado de los datos del usuario omitiendo la contraseña encriptada.
-3. **Módulo de Publicaciones (`publicaciones.module.ts`):**
-   - Inicialización modular de publicaciones para estructurar el backend según la consigna.
-
----
-
-## Sprint #2 — Alcance Implementado
-
-### Frontend
-1. **Muro de Publicaciones (`/publicaciones`):**
-   - Listado interactivo de publicaciones con diseño en tarjetas modulares (`<app-publicaciones-card>`).
-   - Formulario de creación de publicación con dropzone de imagen (drag & drop, previsualización instantánea y opción de remover).
-   - Pestañas de ordenamiento: "Más recientes" (orden cronológico por defecto) y "Más populares" (orden por cantidad de Me gusta).
-   - Paginación dinámica con parámetros `offset` y `limit` (botones Anterior / Siguiente).
-   - Botón de interacción para dar y quitar "Me gusta" con actualización reactiva del contador.
-   - Baja lógica de publicaciones propias (o de cualquier publicación si el usuario tiene rol Administrador) con modal de confirmación.
-2. **Pantalla Mi Perfil (`/mi-perfil`):**
-   - Encabezado con datos del usuario logueado: nombre, apellido, nombre de usuario, correo, perfil y avatar.
-   - Pestañas de navegación:
-     - **Publicaciones:** lista de las últimas 3 publicaciones creadas por el usuario.
-     - **Información:** visualización de biografía y fecha de nacimiento.
-3. **Barra de Navegación (`Navbar`):**
-   - Acceso directo a Mi Perfil mediante el avatar y nombre de usuario.
-
-### Backend
-1. **Módulo de Publicaciones (`publicaciones.module.ts`):**
-   - Esquema en MongoDB (`publicacion.schema.ts`) con campos para título, descripción, `imagen_url`, `imagen_public_id`, array de `likes`, flag de baja lógica `activa` y marcas de tiempo (`timestamps`).
-   - Endpoint `POST /publicaciones`: subida multipart interceptada con Multer en memoria (límite 5MB).
-   - Patrón **Rollback**: si la base de datos rechaza la creación, la imagen subida a Cloudinary se destruye automáticamente para evitar archivos huérfanos.
-   - Endpoint `GET /publicaciones`: listado paginado con soporte de `limit`, `offset`, filtro por autor (`usuario_id`), orden por fecha y orden por popularidad mediante aggregation pipeline (`$size` de likes).
-   - Endpoints `POST /publicaciones/:id/like` y `DELETE /publicaciones/:id/like`: toggle atómico de Me gusta mediante `$addToSet` y `$pull`.
-   - Endpoint `DELETE /publicaciones/:id`: baja lógica (`activa: false`) restringida al autor del post o usuarios con rol Administrador, con limpieza del asset en Cloudinary.
-2. **Módulo de Cloudinary (`cloudinary.module.ts`):**
-   - Servicio (`cloudinary.service.ts`) para subida mediante streams (`upload_stream`) a la carpeta `chatflow/publicaciones` y eliminación remota por `public_id`.
-
----
-
-## Gestión de Ramas y Metodología Git
-
-- **Rama de Trabajo Actual:** `rama-sprint-2` (contiene todo el código del Sprint 2 listo para evaluación).
-- **Rama Sprint 1:** `rama-sprint-1` (Pull Request #1 abierto hasta la defensa oral según indicación docente).
-- **Rama Principal:** `main` (se integrará mediante Pull Request al finalizar la cursada).
-
----
-
-## Sprint #3 — Alcance Implementado
-
-### Frontend
-1. **Pantalla de Detalle de Publicación (`/publicaciones/:id`):**
-   - Vista individual y ampliada del post seleccionado al hacer clic en el título o en el botón de comentar desde el muro.
-   - Listado cronológico de comentarios con avatar, nombre de usuario, fecha y texto.
-2. **Sistema y Paginación de Comentarios:**
-   - Formulario para redactar y enviar comentarios con validación de campo no vacío.
-   - Paginación dinámica mediante botón **"Cargar más"**, que concatena los comentarios más antiguos a la lista visible sin recargar la página.
-3. **Edición de Comentarios Propios:**
-   - Botón de edición disponible únicamente para los comentarios creados por el usuario activo.
-   - Edición en línea con campo de texto interactivo, cancelación y guardado, reflejando la etiqueta *(editado)*.
-4. **Pantalla de Cargando (Splash Screen):**
-   - Pantalla inicial limpia y estilizada en la ruta raíz (`/`) con logotipo de ChatFlow y animación.
-   - Verificación automática del token JWT contra el backend; si es válido redirige a `/publicaciones`, y si expiró o no existe redirige a `/login`.
-5. **Control de Sesión con Contador y Modal:**
-   - Temporizador automático configurado a los 10 minutos de sesión activa.
-   - Modal global con reloj digital en cuenta regresiva de 5 minutos antes del vencimiento definitivo.
-   - Opciones para extender la sesión (renueva el token JWT por otros 15 minutos sin interrumpir al usuario) o cerrar sesión.
-
-### Backend
-1. **Submódulo de Comentarios (`comentarios.controller.ts`):**
-   - Esquema embebido `ComentarioSchema` dentro de `PublicacionSchema` con subdocumentos y marcas temporales.
-   - Endpoint `POST /publicaciones/:id/comentarios`: inserción del comentario con validación mediante `CrearComentarioDto`.
-   - Endpoint `GET /publicaciones/:id/comentarios`: listado con soporte de ordenación cronológica y paginación con `limit` y `offset`.
-   - Endpoint `PUT /publicaciones/:id/comentarios/:comentarioId`: edición restringida al autor del comentario (HTTP 403 Forbidden si no corresponde) y flag `modificado: true`.
-2. **Endpoint de Detalle de Publicación:**
-   - Endpoint `GET /publicaciones/:id`: devuelve la publicación con autor y usuarios de comentarios poblados.
-3. **Módulo de Autenticación con JWT (`@nestjs/jwt`):**
-   - Configuración de `JwtModule` con expiración estricta de 15 minutos (`signOptions: { expiresIn: '15m' }`).
-   - Generación de token firmado en `POST /auth/login` y `POST /auth/registro` con payload estándar (`sub`, `correo`, `nombreUsuario`, `perfil`).
-4. **Endpoints de Validación y Renovación de Sesión:**
-   - Endpoint `POST /auth/autorizar`: valida la firma criptográfica y expiración del token, verificando la persistencia del usuario en MongoDB.
-   - Endpoint `POST /auth/refrescar`: renueva el token por otros 15 minutos manteniendo los datos de sesión.
-
----
-
-## Sprint #4 — Alcance Implementado (Final)
-
-### Frontend
-1. **Administrador en Publicaciones:**
-   - Si el usuario en sesión posee rol de administrador, se visualiza el botón de baja en todas las publicaciones del muro (no solo en las propias).
-   - Ejecución de baja lógica confirmada: la publicación y sus comentarios asociados dejan de estar disponibles de inmediato en la aplicación.
-2. **Dashboard de Gestión de Usuarios (`/dashboard/usuarios`):**
-   - Acceso restringido exclusivamente a administradores mediante `authGuard` y `adminGuard`.
-   - Tabla responsiva con listado general de usuarios, avatares, correos, insignias de rol y estado.
-   - Formulario modal para dar de alta nuevos usuarios con selector obligatorio mediante **dos radio buttons** para definir el rol (`usuario` o `administrador`).
-   - Acciones de baja lógica y alta lógica por usuario con protección contra autodeshabilitación del administrador en sesión.
-   - Intercepción de cuentas deshabilitadas con notificación clara al intentar iniciar sesión.
-3. **Dashboard de Métricas y Estadísticas (`/dashboard/estadisticas`):**
-   - Panel visual con 3 gráficos interactivos implementados con **Chart.js**:
-     - *Publicaciones por usuario en lapso de tiempo:* Gráfico de Barras.
-     - *Comentarios a lo largo del tiempo:* Gráfico de Líneas temporales.
-     - *Comentarios en cada publicación:* Gráfico de Dona.
-   - Selector reactivo con filtro por rango de fechas (desde / hasta) con recarga automática y destrucción de instancias de `Chart` para evitar fugas de memoria.
-4. **Extensiones Propias de Angular:**
-   - **3 Pipes Propias:**
-     - `tiempoRelativo` (`TiempoRelativoPipe`): cálculo y formateo de tiempo transcurrido en lenguaje natural.
-     - `recortarTexto` (`RecortarTextoPipe`): truncado seguro de textos extensos a 140 caracteres con sufijo elíptico.
-     - `rolBadge` (`RolBadgePipe`): normalización y formateo formal de perfiles de usuario.
-   - **3 Directivas Propias:**
-     - `appResaltar` (`ResaltarDirective`): directiva de atributo con `Renderer2` y `@HostListener` para efectos hover y elevación.
-     - `appImgFallback` (`ImgFallbackDirective`): directiva de atributo que escucha el evento nativo `error` en etiquetas `<img>` y sustituye imágenes rotas por un avatar seguro.
-     - `*appSoloAdmin` (`SoloAdminDirective`): directiva estructural que manipula `TemplateRef` y `ViewContainerRef` para insertar o destruir elementos del DOM según el rol del usuario.
-5. **Progressive Web App (PWA):**
-   - Soporte PWA con `@angular/service-worker` y registro en `app.config.ts` (`!isDevMode()`).
-   - Archivo `manifest.webmanifest` con colores institucionales (`#0f172a`), modo `standalone` e íconos de resolución múltiple.
-   - Archivo `ngsw-config.json` con grupos de recursos `prefetch` (App Shell) y `lazy` (assets multimedia).
-   - Instalabilidad verificada en escritorio y dispositivos móviles con soporte para ejecución offline.
-
-### Backend
-1. **Módulo de Usuarios (`usuarios.controller.ts` & `usuarios.service.ts`):**
-   - Controlador protegido íntegramente con `@UseGuards(JwtAuthGuard, AdminGuard)`.
-   - Endpoint `GET /usuarios`: listado completo de cuentas registradas.
-   - Endpoint `POST /usuarios`: alta administrativa con validación mediante `CrearUsuarioAdminDto` y asignación de rol.
-   - Endpoint `DELETE /usuarios/:id`: baja lógica (`activo: false`) con verificación en servidor que prohíbe al admin deshabilitarse a sí mismo (HTTP 400 Bad Request).
-   - Endpoint `POST /usuarios/:id/habilitar`: alta lógica (`activo: true`).
-2. **Bloqueo y Seguridad de Cuentas Deshabilitadas (`auth.service.ts`):**
-   - Bloqueo en `login` con excepción `UnauthorizedException('Tu cuenta ha sido deshabilitada por un administrador')`.
-   - Validación inmediata en `autorizar` y `refrescar` para revocar el acceso a usuarios deshabilitados con sesión abierta.
-3. **Módulo de Estadísticas (`estadisticas.controller.ts` & `publicaciones.service.ts`):**
-   - Endpoints analíticos protegidos con `JwtAuthGuard` y `AdminGuard`:
-     - `GET /estadisticas/publicaciones-por-usuario`
-     - `GET /estadisticas/comentarios-totales`
-     - `GET /estadisticas/comentarios-por-publicacion`
-   - Implementación de **Pipelines de Agregación en MongoDB** con `$match`, `$group`, `$lookup`, `$unwind`, `$dateToString`, `$project`, `$sort` y `$limit`.
-4. **Seguridad y Trazabilidad por Token JWT (Corrección Sprint 3):**
-   - Extracción de autor mediante `@UsuarioActual('sub')` y `JwtAuthGuard` en publicaciones y comentarios, garantizando integridad contra suplantación de identidad.
-   - Cálculo de expiración del token respaldado por el claim criptográfico `exp`.
-
----
-
-## Gestión de Ramas y Metodología Git
-
-- **Rama de Trabajo Actual:** `rama-sprint-4` (contiene todo el código del Sprint 4 listo para evaluación).
-- **Pull Request Sprint 4:** Pull Request #4 (`rama-sprint-4` hacia `main`).
-- **Rama Sprint 3:** `rama-sprint-3` (Pull Request #3).
-- **Rama Sprint 2:** `rama-sprint-2` (Pull Request #2).
-- **Rama Sprint 1:** `rama-sprint-1` (Pull Request #1).
-- **Rama Principal:** `main` (se integrará mediante Pull Request al finalizar la cursada).
+**Hernán Ezequiel Zapata** — Técnico Universitario en Programación (UTN-FRA)  
+GitHub: [@Ezequielzap](https://github.com/Ezequielzap)
