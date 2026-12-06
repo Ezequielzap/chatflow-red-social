@@ -17,7 +17,7 @@ Aplicación web progresiva (**PWA**) de red social desarrollada de punta a punta
 
 ## Despliegue en Producción
 
-- **Aplicación Web (Vercel):** [https://hernan-zapata-tp-2-prog-4-2026-c2.vercel.app/](https://hernan-zapata-tp-2-prog-4-2026-c2.vercel.app/)
+- **Aplicación Web (Vercel):** [https://chatflow-red-social.vercel.app/](https://chatflow-red-social.vercel.app/)
 - **API REST (Render):** [https://chatflow-backend-v50h.onrender.com/](https://chatflow-backend-v50h.onrender.com/)
 
 > Nota: El backend está alojado en el plan gratuito de Render, por lo que la primera petición tras un período de inactividad puede demorar unos segundos mientras el servicio reactiva su instancia.
